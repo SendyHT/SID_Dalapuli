@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Informasi Digital Pemerintah Desa Dalapuli</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- HLS.js untuk pemutaran Live Streaming TV (.m3u8) -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono untuk Jam Digital -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gov: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              500: '#10b981',
+              100: '#d1fae5',
+              50: '#ecfdf5',
+            },
+            gold: {
+              600: '#d97706',
+              500: '#f59e0b',
+              400: '#fbbf24',
+              100: '#fef3c7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Animasi Running Text (Marquee Tanpa Putus) */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Animasi Transisi Slide */
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.995);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .slide-animate {
+      animation: slideFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Scrollbar untuk Panel Admin & Kontainer Overflow */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(4, 120, 87, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(4, 120, 87, 0.65);
+    }
+
+    /* Optimasi Layar Lebar TV 43-55 Inci */
+    @media (min-width: 1536px) {
+      html {
+        font-size: 18px;
+      }
+    }
+    @media (min-width: 2200px) {
+      html {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-700 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- MODE 1: TV DISPLAY MODE (MONITOR TV 43 - 55 INCI / WIDESCREEN 16:9)   -->
+  <!-- ===================================================================== -->
+  <div id="tv-display-view" class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-slate-100 text-slate-900">
+
+    <!-- TOP BAR / HEADER PEMERINTAHAN -->
+    <header class="bg-gradient-to-r from-gov-950 via-gov-900 to-gov-800 text-white shadow-lg border-b-4 border-amber-500 px-4 sm:px-6 lg:px-8 py-2.5 lg:py-3 shrink-0 z-20">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Kiri: Lambang Daerah & Identitas Desa -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 p-0.5 shadow-md shrink-0">
+            <div id="tv-logo-box" class="w-full h-full bg-gov-950 rounded-[14px] flex items-center justify-center relative overflow-hidden">
+              <svg class="w-8 h-8 lg:w-9 lg:h-9 text-amber-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 6L10 15V31C10 45.5 19.4 58.6 32 62C44.6 58.6 54 45.5 54 31V15L32 6Z" fill="#064E3B" stroke="#FBBF24" stroke-width="3"/>
+                <path d="M32 14L34.8 20.5L41.8 21.1L36.5 25.7L38.1 32.5L32 28.9L25.9 32.5L27.5 25.7L22.2 21.1L29.2 20.5L32 14Z" fill="#FBBF24"/>
+                <path d="M18 41C22.5 38 27.5 38 32 41C36.5 44 41.5 44 46 41" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+                <path d="M20 47C24 44.5 28 44.5 32 47C36 49.5 40 49.5 44 47" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] lg:text-xs font-bold tracking-wider uppercase">
+                Sistem Informasi Digital Desa
+              </span>
+              <span id="tv-sync-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Tersinkron
+              </span>
+            </div>
+            <h1 id="tv-village-title" class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight mt-0.5">
+              PEMERINTAH DESA DALAPULI
+            </h1>
+            <p id="tv-village-subtitle" class="text-xs sm:text-sm lg:text-base text-emerald-200 font-medium">
+              Kecamatan Pinogaluman, Kabupaten Bolaang Mongondow Utara, Provinsi Sulawesi Utara
+            </p>
+          </div>
+        </div>
+
+        <!-- Kanan: Cuaca Real-Time, Jam Digital WITA & Kontrol Diskret -->
+        <div class="flex items-center gap-3 lg:gap-4 ml-auto">
+          
+          <!-- Widget Cuaca Real-Time -->
+          <div class="hidden sm:flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2">
+            <div id="weather-icon" class="w-10 h-10 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-300 shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="weather-temp" class="text-lg lg:text-2xl font-extrabold text-white">29°C</span>
+                <span id="weather-desc" class="text-xs lg:text-sm font-semibold text-emerald-200">Cerah Berawan</span>
+              </div>
+              <div class="text-[11px] lg:text-xs text-emerald-100/80 flex items-center gap-2">
+                <span id="weather-humidity">Kelembapan: 78%</span>
+                <span>•</span>
+                <span id="weather-wind">Angin: 11 km/j</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget Jam & Tanggal Digital WITA -->
+          <div class="bg-gov-950/80 border border-emerald-500/30 rounded-2xl px-3.5 py-2 text-right shadow-inner">
+            <div class="flex items-center justify-end gap-1.5">
+              <span id="tv-clock" class="font-mono text-xl sm:text-2xl lg:text-3xl font-extrabold text-amber-400 tracking-wider leading-none">
+                00:00:00
+              </span>
+              <span class="text-xs lg:text-sm font-bold text-emerald-300 bg-emerald-900/80 px-1.5 py-0.5 rounded">WITA</span>
+            </div>
+            <div id="tv-date" class="text-xs lg:text-sm font-semibold text-emerald-100 mt-1">
+              Sabtu, 5 Desember 2026
+            </div>
+          </div>
+
+          <!-- Kontrol TV (Play/Pause, Fullscreen, Panel Admin) -->
+          <div class="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-2xl border border-white/15">
+            <button onclick="prevSlide()" title="Halaman Sebelumnya (Panah Kiri)" class="p-2 rounded-xl hover:bg-white/15 text-emerald-100 hover:text-white transition">
+              <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="btn-toggle-play" onclick="toggleAutoPlay()" title="Jeda / Putar Rotasi Otomatis" class="p-2 rounded-xl hover:bg-white/15 text-amber-300 hover:text-amber-200 transition">
+              <svg id="icon-pause" class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/></svg>
+              <svg id="icon-play" class="w-4 h-4 lg:w-5 lg:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+            </button>
+            <button onclick="nextSlide()" title="Halaman Berikutnya (Panah Kanan)" class="p-2 rounded-xl hover:bg-white/15 text-emerald-100 hover:text-white transition">
+              <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button onclick="toggleFullscreen()" title="Layar Penuh TV (Fullscreen)" class="p-2 rounded-xl hover:bg-white/15 text-emerald-100 hover:text-white transition">
+              <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            </button>
+            <button id="btn-toggle-tvone" onclick="toggleTvStreamPanel()" title="Tampilkan / Sembunyikan Siaran tvOne" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-xs transition shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+              <span class="hidden xl:inline">tvOne</span>
+            </button>
+            <button onclick="switchMode('admin')" class="ml-1 flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-gov-950 font-bold text-xs lg:text-sm px-3 py-2 rounded-xl shadow transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="hidden md:inline">Panel Admin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Header: Navigasi Indikator Slide -->
+      <div class="mt-2.5 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div id="slide-indicators" class="flex flex-wrap items-center gap-1.5 lg:gap-2"></div>
+        <div class="text-xs lg:text-sm text-emerald-200 font-medium hidden sm:flex items-center gap-2">
+          <span id="slide-status-text">Rotasi Otomatis Aktif</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs text-amber-300" id="slide-timer-label">15d</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT WRAPPER: SLIDE INFORMASI DESA (KIRI) + STREAMING TVONE (KANAN) -->
+    <div class="flex-1 flex flex-col lg:flex-row gap-4 lg:gap-5 p-4 sm:p-5 lg:p-5 overflow-y-auto lg:overflow-hidden">
+      
+      <!-- Kiri: Area Slide Otomatis Informasi Desa -->
+      <main id="tv-slide-container" class="flex-1 min-w-0 lg:overflow-hidden flex flex-col justify-between"></main>
+
+      <!-- Kanan: Panel Live Streaming tvOne & Informasi Layanan Cepat -->
+      <aside id="tv-livestream-sidebar" class="w-full lg:w-[33%] xl:w-[31%] shrink-0 bg-gov-950 text-white rounded-3xl shadow-lg border border-gov-800 p-4 flex flex-col justify-between gap-3.5">
+        
+        <!-- Bagian Atas: Header Siaran & Pemutar Video tvOne 16:9 -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-600 text-white font-extrabold text-xs tracking-wider uppercase shadow-sm shrink-0">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                LIVE
+              </span>
+              <div class="min-w-0">
+                <h2 id="tv-stream-title" class="text-sm lg:text-base font-extrabold text-white leading-tight truncate">Siaran Langsung tvOne</h2>
+                <p id="tv-stream-subtitle" class="text-[11px] text-emerald-300 truncate">Server HLS TV Langsung</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-switch-stream-mode" onclick="cycleStreamMode()" title="Beralih antara Pemutar HLS dan YouTube" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-amber-500 hover:text-gov-950 text-amber-300 font-extrabold text-[11px] transition">
+                Ke YouTube
+              </button>
+              <button onclick="reloadTvStream()" title="Muat Ulang Siaran tvOne" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+              <button onclick="toggleTvStreamPanel()" title="Sembunyikan Panel tvOne" class="p-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-emerald-100 hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Frame Video 16:9 Multi-Mode (HLS Video + YouTube Embed + Fallback Popup) -->
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border-2 border-amber-500/40 shadow-inner">
+            <!-- Pemutar HLS Native Video -->
+            <video
+              id="tvone-hls-video"
+              class="w-full h-full object-contain bg-black"
+              controls
+              autoplay
+              muted
+              playsinline
+            ></video>
+
+            <!-- Pemutar Iframe YouTube / Embed (Berjalan via http://localhost atau hosting web) -->
+            <iframe
+              id="tvone-stream-iframe"
+              class="hidden w-full h-full border-0"
+              src=""
+              title="Live Streaming tvOne"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+
+            <!-- Overlay Status / Fallback -->
+            <div id="tvone-stream-fallback" class="hidden absolute inset-0 bg-gov-950/95 p-3.5 flex flex-col items-center justify-center text-center gap-2 z-10">
+              <div class="w-9 h-9 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              </div>
+              <p id="tvone-fallback-msg" class="text-[11px] lg:text-xs font-bold text-emerald-100 leading-snug">
+                Siaran langsung membutuhkan akses http://localhost atau jendela TV terpisah.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <button onclick="openTvOnePopup()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] shadow transition">
+                  ▶ Buka Jendela tvOne
+                </button>
+                <button onclick="reloadTvStream()" class="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] transition">
+                  Coba Lagi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-emerald-200/80 px-1 gap-2">
+            <span id="tvone-stream-status" class="truncate">Siap memutar siaran tvOne</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openTvOnePopup()" title="Buka siaran resmi tvOne di jendela terpisah" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold transition">
+                Jendela TV
+              </button>
+              <button id="btn-tvone-unmute" onclick="toggleTvStreamMute()" class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 hover:text-gov-950 text-amber-300 font-bold transition">
+                🔊 Suara
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian Bawah Sidebar: Pimpinan Desa, Layanan Darurat & WiFi Publik -->
+        <div class="flex-1 flex flex-col justify-between gap-2.5 pt-2.5 border-t border-white/15">
+          <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 mb-1.5">Aparat Pemerintah Desa Dalapuli</div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kepala Desa</span>
+                <span id="sidebar-kades-name" class="font-extrabold text-white text-right">Ramlan Supu</span>
+              </div>
+              <div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Sekretaris Desa</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right">Husin Dunggio</span>
+              </div>
+			  <div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kasi Pemerintahan</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right">Patrikia Amu</span>
+            </div>
+			<div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kasi Kesejahteraan</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right">Satriani</span>
+			</div>
+			  <div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kaur TU dan Umum</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right">Suleman Daud</span>
+            </div>
+			<div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kaur Perencanaan</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right">Mahmud Butolo</span>
+				</div>
+			<div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kaur Keuangan</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right">Sendy H. Toana</span>
+				</div>
+            <div class="flex justify-between items-center gap-2">
+                <span class="text-emerald-200">Kasi Pelayanan</span>
+                <span id="sidebar-sekdes-name" class="font-bold text-emerald-50 text-right"></span>
+          </div>
+		  
+
+          <div class="p-3 rounded-2xl bg-gradient-to-r from-gov-800 to-gov-900 border border-emerald-500/30">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+                WiFi Publik Kantor Desa
+              </span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">AKTIF</span>
+            </div>
+            <div id="sidebar-wifi-ssid" class="font-mono text-xs lg:text-sm font-extrabold text-amber-300">Desa_Dalapuli_FreeWiFi</div>
+            <div id="sidebar-emergency-info" class="text-[11px] text-emerald-100/85 mt-1 leading-snug">
+              Layanan Darurat & Pengaduan Warga: Loket Kantor Desa Dalapuli
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- PROGRESS BAR HITUNG MUNDUR SLIDE -->
+    <div class="w-full h-1.5 bg-slate-300 shrink-0 overflow-hidden">
+      <div id="slide-progress-bar" class="h-full bg-gradient-to-r from-gov-600 via-emerald-500 to-amber-500 transition-all duration-100 ease-linear" style="width: 0%;"></div>
+    </div>
+
+    <!-- BOTTOM BAR / RUNNING TEXT FOOTER -->
+    <footer class="bg-gov-950 text-white border-t-2 border-amber-500 flex items-center h-11 lg:h-12 shrink-0 overflow-hidden">
+      <div class="bg-amber-500 text-gov-950 font-extrabold text-xs lg:text-sm uppercase tracking-wider px-4 lg:px-5 h-full flex items-center gap-2 shrink-0 z-10 shadow-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-gov-950 animate-pulse"></span>
+        INFO DESA
+      </div>
+      <div class="flex-1 overflow-hidden relative h-full flex items-center">
+        <div id="tv-marquee-track" class="marquee-track text-sm lg:text-base font-semibold text-emerald-50 whitespace-nowrap"></div>
+      </div>
+    </footer>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODE 2: PANEL ADMIN TERHUBUNG (REAL-TIME BROADCAST & LOCALSTORAGE)    -->
+  <!-- ===================================================================== -->
+  <div id="admin-panel-view" class="hidden min-h-screen bg-slate-100 text-slate-800 flex-col">
+    
+    <!-- Header Panel Admin -->
+    <header class="bg-gov-950 text-white border-b-4 border-amber-500 sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-gov-950 flex items-center justify-center font-extrabold shadow">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Panel Admin — Sistem Informasi Desa Dalapuli</h1>
+            <p class="text-xs text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Sinkronisasi Real-Time Aktif (Perubahan langsung tampil di layar TV Display)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openTVInNewTab()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            Buka TV di Tab Baru
+          </button>
+          <button onclick="switchMode('tv')" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-gov-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Kembali ke TV Display
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Admin -->
+      <div class="bg-gov-900/90 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 py-2" id="admin-tabs-nav">
+          <button onclick="setAdminTab('umum')" data-tab="umum" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-500 text-gov-950">
+            1. Pengaturan Umum & TV
+          </button>
+          <button onclick="setAdminTab('pengumuman')" data-tab="pengumuman" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+            2. Pengumuman & Agenda
+          </button>
+          <button onclick="setAdminTab('penduduk')" data-tab="penduduk" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+            3. Statistik Kependudukan
+          </button>
+          <button onclick="setAdminTab('apbdes')" data-tab="apbdes" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+            4. APBDes & Pembangunan
+          </button>
+          <button onclick="setAdminTab('pelayanan')" data-tab="pelayanan" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+            5. Pelayanan Administrasi
+          </button>
+          <button onclick="setAdminTab('profil')" data-tab="profil" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+            6. Profil, Potensi & Foto
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama Panel Admin -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <div id="admin-tab-content"></div>
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION & CUSTOM MODAL KONFIRMASI -->
+  <div id="toast-container" class="fixed bottom-16 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="custom-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Konfirmasi Tindakan</h3>
+      </div>
+      <p id="confirm-modal-message" class="text-sm text-slate-600 mb-6">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">Batal</button>
+        <button id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'sid_desa_dalapuli_v1';
+    const CHANNEL_NAME = 'sid_desa_dalapuli_sync_channel';
+    const broadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+    const IS_FILE_PROTOCOL = window.location.protocol === 'file:';
+
+    const TVONE_HLS_SOURCES = [
+      'https://flv.intechmedia.net/live/ch109.m3u8',
+      'https://cdn09jtedge.indihometv.com/atm/hlsv3/tvone/tvone-avc1_1500000=6-mp4a_96000=5.m3u8'
+    ];
+
+    const DEFAULT_LOGO_SVG = `
+      <svg class="w-8 h-8 lg:w-9 lg:h-9 text-amber-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 6L10 15V31C10 45.5 19.4 58.6 32 62C44.6 58.6 54 45.5 54 31V15L32 6Z" fill="#064E3B" stroke="#FBBF24" stroke-width="3"/>
+        <path d="M32 14L34.8 20.5L41.8 21.1L36.5 25.7L38.1 32.5L32 28.9L25.9 32.5L27.5 25.7L22.2 21.1L29.2 20.5L32 14Z" fill="#FBBF24"/>
+        <path d="M18 41C22.5 38 27.5 38 32 41C36.5 44 41.5 44 46 41" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 47C24 44.5 28 44.5 32 47C36 49.5 40 49.5 44 47" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    function resetBrokenLogo(imgEl) {
+      if (imgEl && imgEl.parentElement) {
+        imgEl.parentElement.innerHTML = DEFAULT_LOGO_SVG;
+      }
+    }
+
+    // =========================================================================
+    // 1. DATA DEFAULT DESA DALAPULI (KEC. PINOGALUMAN, KAB. BOLMUT, SULUT)
+    // =========================================================================
+    const DEFAULT_DATA = {
+      settings: {
+        logoUrl: '',
+        namaDesa: 'PEMERINTAH DESA DALAPULI',
+        subJudul: 'Kecamatan Pinogaluman, Kabupaten Bolaang Mongondow Utara, Provinsi Sulawesi Utara',
+        kepalaDesa: 'Ramlan Supu',
+        sekretarisDesa: 'Husin Dunggio',
+        slideDuration: 15,
+        activeSlides: {
+          pengumuman: true,
+          penduduk: true,
+          apbdes: true,
+          pelayanan: true,
+          profil: true
+        },
+        runningTexts: [
+          'SELAMAT DATANG DI KANTOR PEMERINTAH DESA DALAPULI, KECAMATAN PINOGALUMAN, KABUPATEN BOLAANG MONGONDOW UTARA.',
+          'PELAYANAN ADMINISTRASI KEPENDUDUKAN & SURAT MENYURAT DI KANTOR DESA DALAPULI TIDAK DIPUNGUT BIAYA (GRATIS / RP 0).',
+          'MARI BERSAMA MENJAGA KEBERSIHAN LINGKUNGAN PESISIR DAN SALURAN DRAINASE DESA DALAPULI DEMI KESEHATAN BERSAMA.',
+          'JADWAL POSYANDU BALITA & LANSIA DILAKSANAKAN SETIAP TANGGAL 10 BERTEMPAT DI BALAI KEMASYARAKATAN DESA DALAPULI.'
+        ],
+        tvStream: {
+          enabled: true,
+          streamMode: IS_FILE_PROTOCOL ? 'hls' : 'embed',
+          title: 'Siaran Langsung TV Online',
+          hlsUrl: 'https://flv.intechmedia.net/live/ch109.m3u8',
+          embedUrl: 'https://www.youtube.com/live/DOOrIxw5xOw?si=IlUNNauvjFpnY3UG',
+          wifiSsid: 'Desa_Dalapuli_FreeWiFi',
+          emergencyInfo: 'Layanan Darurat & Pengaduan Warga: Loket Kantor Desa Dalapuli'
+        }
+      },
+      announcements: [
+        {
+          id: 'ann-1',
+          judul: 'Penyaluran Bantuan Langsung Tunai Dana Desa (BLT-DD) Triwulan IV',
+          isi: 'Diberitahukan kepada seluruh Keluarga Penerima Manfaat (KPM) Desa Dalapuli agar hadir membawa KTP asli dan Kartu Keluarga (KK) di Balai Desa.',
+          tanggal: '08 Desember 2026',
+          prioritas: 'Penting'
+        },
+        {
+          id: 'ann-2',
+          judul: 'Pemutakhiran Data Penduduk & Aktivasi Identitas Kependudukan Digital (IKD)',
+          isi: 'Perangkat desa bersama tim Disdukcapil Bolmut membuka layanan perekaman dan aktivasi IKD di Kantor Desa Dalapuli setiap hari kerja pukul 08.30 - 14.00 WITA.',
+          tanggal: '05 Desember 2026',
+          prioritas: 'Pelayanan'
+        },
+        {
+          id: 'ann-3',
+          judul: 'Kerja Bakti Jumat Bersih & Pembersihan Jalur Pesisir Dalapuli',
+          isi: 'Dimohon partisipasi seluruh warga Dusun I, Dusun II, dan Dusun III untuk mengikuti kerja bakti serentak mulai pukul 07.00 WITA.',
+          tanggal: '11 Desember 2026',
+          prioritas: 'Info'
+        }
+      ],
+      agendas: [
+        {
+          id: 'agd-1',
+          kegiatan: 'Musyawarah Perencanaan Pembangunan Desa (Musrenbangdes) RKPDES',
+          tanggal: '09 Des 2026',
+          waktu: '09.00 WITA - Selesai',
+          lokasi: 'Aula Kantor Desa Dalapuli',
+          peserta: 'BPD, Perangkat Desa, Tokoh Masyarakat & Kader'
+        },
+        {
+          id: 'agd-2',
+          kegiatan: 'Posyandu Terintegrasi Balita, Ibu Hamil & Pemeriksaan Lansia',
+          tanggal: '10 Des 2026',
+          waktu: '08.30 - 12.00 WITA',
+          lokasi: 'Balai Kemasyarakatan Dusun II',
+          peserta: 'Kader Posyandu, Bidan Desa & Warga'
+        },
+        {
+          id: 'agd-3',
+          kegiatan: 'Pelatihan Pengolahan Produk Kelapa & UMKM Pesisir',
+          tanggal: '14 Des 2026',
+          waktu: '13.00 - 16.30 WITA',
+          lokasi: 'Aula Kantor Desa Dalapuli',
+          peserta: 'Pelaku UMKM & Kelompok Pemuda Karang Taruna'
+        },
+        {
+          id: 'agd-4',
+          kegiatan: 'Rapat Koordinasi Keamanan & Ketertiban Lingkungan (Siskamling)',
+          tanggal: '16 Des 2026',
+          waktu: '19.30 WITA - Selesai',
+          lokasi: 'Kantor Desa Dalapuli',
+          peserta: 'Kepala Dusun, Linmas, Babinsa & Bhabinkamtibmas'
+        }
+      ],
+      demographics: {
+        totalPenduduk: 516,
+        lakiLaki: 259,
+        perempuan: 257,
+        kepalaKeluarga: 174,
+        luasWilayah: '1.750 Ha',
+        dusun: [
+          { nama: 'Dusun I (Pesisir Timur)', kk: 62, jiwa: 184 },
+          { nama: 'Dusun II (Pusat Desa)', kk: 59, jiwa: 176 },
+          { nama: 'Dusun III (Perkebunan Barat)', kk: 53, jiwa: 156 }
+        ],
+        pendidikan: [
+          { jenjang: 'Belum / Tidak Sekolah', jumlah: 58 },
+          { jenjang: 'SD / Sederajat', jumlah: 164 },
+          { jenjang: 'SMP / Sederajat', jumlah: 112 },
+          { jenjang: 'SMA / SMK Sederajat', jumlah: 138 },
+          { jenjang: 'Diploma / Sarjana (D3/S1/S2)', jumlah: 44 }
+        ],
+        pekerjaan: [
+          { jenis: 'Petani & Pekebun (Kelapa/Jagung)', jumlah: 142 },
+          { jenis: 'Nelayan & Perikanan Pesisir', jumlah: 76 },
+          { jenis: 'Wiraswasta & Pedagang UMKM', jumlah: 48 },
+          { jenis: 'PNS / TNI / Polri / Perangkat Desa', jumlah: 24 },
+          { jenis: 'Pelajar, Mahasiswa & IRT', jumlah: 226 }
+        ]
+      },
+      apbdes: {
+        tahunAnggaran: '2026',
+        pendapatan: 1285450000,
+        belanja: 1260200000,
+        pembiayaan: 25250000,
+        bidang: [
+          { nama: 'Penyelenggaraan Pemerintahan Desa', anggaran: 398500000, realisasi: 94 },
+          { nama: 'Pelaksanaan Pembangunan Desa', anggaran: 512000000, realisasi: 88 },
+          { nama: 'Pembinaan Kemasyarakatan', anggaran: 124700000, realisasi: 91 },
+          { nama: 'Pemberdayaan Masyarakat Desa', anggaran: 135000000, realisasi: 85 },
+          { nama: 'Penanggulangan Bencana & Mendesak (BLT)', anggaran: 90000000, realisasi: 100 }
+        ],
+        proyek: [
+          {
+            id: 'prj-1',
+            nama: 'Pembangunan Rabat Beton Jalan Usaha Tani Dusun III (Vol. 280m)',
+            lokasi: 'Dusun III Desa Dalapuli',
+            anggaran: 185000000,
+            sumberDana: 'Dana Desa (DD)',
+            progres: 100,
+            status: 'Selesai 100%'
+          },
+          {
+            id: 'prj-2',
+            nama: 'Rehabilitasi Saluran Drainase Lingkungan Pemukiman Dusun I & II',
+            lokasi: 'Dusun I & II',
+            anggaran: 142500000,
+            sumberDana: 'Dana Desa (DD)',
+            progres: 85,
+            status: 'Dalam Pengerjaan'
+          },
+          {
+            id: 'prj-3',
+            nama: 'Pengadaan Lampu Penerangan Jalan Umum (PJU) Tenaga Surya 15 Titik',
+            lokasi: 'Jalan Poros Desa Dalapuli',
+            anggaran: 97500000,
+            sumberDana: 'Alokasi Dana Desa (ADD)',
+            progres: 90,
+            status: 'Dalam Pengerjaan'
+          },
+          {
+            id: 'prj-4',
+            nama: 'Peningkatan Sarana Posyandu & Pemberian Makanan Tambahan (PMT) Stunting',
+            lokasi: 'Balai Desa Dalapuli',
+            anggaran: 64000000,
+            sumberDana: 'Dana Desa (DD)',
+            progres: 100,
+            status: 'Selesai 100%'
+          }
+        ]
+      },
+      services: {
+        jamLayanan: 'Senin – Kamis: 08.00 – 15.30 WITA | Jumat: 08.00 – 11.30 WITA',
+        biayaLayanan: 'GRATIS (Rp 0,-) — Tanpa Pungutan Liar',
+        alur: [
+          { langkah: '1', judul: 'Pengantar RT/Dusun', desc: 'Meminta surat pengantar dari Kepala Dusun setempat.' },
+          { langkah: '2', judul: 'Verifikasi Berkas', desc: 'Menyerahkan berkas persyaratan ke loket pelayanan kantor desa.' },
+          { langkah: '3', judul: 'Penerbitan Surat', desc: 'Operator desa memproses dokumen & ditandatangani Kepala Desa.' },
+          { langkah: '4', judul: 'Dokumen Selesai', desc: 'Warga menerima dokumen resmi (estimasi 15–30 menit).' }
+        ],
+        daftarLayanan: [
+          {
+            id: 'srv-1',
+            nama: 'Surat Keterangan Domisili',
+            waktu: '15 Menit',
+            syarat: ['Fotokopi KTP Elektronik', 'Fotokopi Kartu Keluarga (KK)', 'Pengantar Kepala Dusun']
+          },
+          {
+            id: 'srv-2',
+            nama: 'Surat Keterangan Usaha (SKU)',
+            waktu: '20 Menit',
+            syarat: ['Fotokopi KTP Pemohon', 'Fotokopi KK', 'Foto/Bukti Lokasi Usaha di Desa Dalapuli']
+          },
+          {
+            id: 'srv-3',
+            nama: 'Surat Pengantar KTP / KK / Pindah',
+            waktu: '20 Menit',
+            syarat: ['Formulir F-1.01 dari Desa', 'Fotokopi KK Lama / Akta Kelahiran', 'Pengantar Kepala Dusun']
+          },
+          {
+            id: 'srv-4',
+            nama: 'Surat Keterangan Tidak Mampu (SKTM)',
+            waktu: '15 Menit',
+            syarat: ['Fotokopi KTP & KK', 'Pengantar Kepala Dusun', 'Pernyataan Keperluan (Pendidikan/Kesehatan)']
+          },
+          {
+            id: 'srv-5',
+            nama: 'Surat Keterangan Kelahiran / Kematian',
+            waktu: '25 Menit',
+            syarat: ['Surat Keterangan Bidan/Puskesmas/RS', 'Fotokopi KTP & KK Orang Tua/Saksi', 'Buku Nikah (untuk Kelahiran)']
+          },
+          {
+            id: 'srv-6',
+            nama: 'Surat Keterangan Catatan Kepolisian (Pengantar SKCK)',
+            waktu: '15 Menit',
+            syarat: ['Fotokopi KTP Elektronik', 'Fotokopi Kartu Keluarga (KK)', 'Pas Foto 4x6 Latar Merah (2 Lembar)']
+          }
+        ]
+      },
+      profile: {
+        visi: '“Terwujudnya Desa Dalapuli yang Maju, Mandiri, Sejahtera, Berdaya Saing, dan Berlandaskan Gotong Royong serta Tata Kelola Pemerintahan yang Bersih dan Transparan.”',
+        misi: [
+          'Meningkatkan kualitas pelayanan publik yang cepat, ramah, transparan, dan berbasis digital.',
+          'Memperkuat infrastruktur dasar desa serta akses jalan produksi pertanian dan pesisir.',
+          'Mengembangkan potensi ekonomi lokal berbasis perkebunan kelapa, jagung, perikanan, dan UMKM.',
+          'Meningkatkan kualitas kesehatan masyarakat, pencegahan stunting, dan pendidikan generasi muda.'
+        ],
+        profilSingkat: 'Desa Dalapuli merupakan salah satu desa pesisir dan agraris di Kecamatan Pinogaluman, Kabupaten Bolaang Mongondow Utara, Provinsi Sulawesi Utara. Terbagi atas 3 wilayah Dusun dengan bentang alam yang memadukan garis pantai Laut Sulawesi dan lahan perkebunan subur.',
+        potensi: [
+          {
+            judul: 'Perkebunan Kelapa & Kopra',
+            kategori: 'Pertanian & Perkebunan',
+            deskripsi: 'Komoditas unggulan utama masyarakat dengan hasil kopra dan olahan minyak kelapa berkualitas tinggi.'
+          },
+          {
+            judul: 'Perikanan Tangkap & Pesisir',
+            kategori: 'Kelautan & Perikanan',
+            deskripsi: 'Hasil tangkapan ikan pelagis segar oleh kelompok nelayan pesisir Dalapuli untuk pasokan lokal & regional.'
+          },
+          {
+            judul: 'Pertanian Jagung & Hortikultura',
+            kategori: 'Ketahanan Pangan',
+            deskripsi: 'Pengembangan lahan pertanian jagung hibrida dan tanaman pangan pendukung ketahanan pangan desa.'
+          }
+        ],
+        galeri: [
+          {
+            id: 'gal-1',
+            judul: 'Musyawarah Desa Penyusunan RKPDes Tahun Anggaran 2026',
+            tanggal: '18 November 2026',
+            url: 'https://images.unsplash.com/photo-1577962917302-cd874c4e31d2?auto=format&fit=crop&w=1200&q=80'
+          },
+          {
+            id: 'gal-2',
+            judul: 'Gotong Royong Pembersihan Lingkungan & Jalan Poros Desa Dalapuli',
+            tanggal: '24 November 2026',
+            url: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1200&q=80'
+          },
+          {
+            id: 'gal-3',
+            judul: 'Pelayanan Kesehatan Posyandu Balita & Pemeriksaan Ibu Hamil',
+            tanggal: '02 Desember 2026',
+            url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & REAL-TIME SYNC (LOCALSTORAGE + BROADCASTCHANNEL)
+    // =========================================================================
+    let appData = loadAppData();
+    let currentMode = window.location.hash === '#admin' ? 'admin' : 'tv';
+    let currentAdminTab = 'umum';
+    let currentSlideIndex = 0;
+    let isPlaying = true;
+    let slideElapsedMs = 0;
+    let galleryPhotoIndex = 0;
+    let timerInterval = null;
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+          return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        const parsed = JSON.parse(raw);
+        const mergedTvStream = {
+          ...DEFAULT_DATA.settings.tvStream,
+          ...(parsed.settings?.tvStream || {})
+        };
+        // Pastikan di mode file:// tidak terjebak pada mode embed YouTube yang diblokir
+        if (IS_FILE_PROTOCOL) {
+          mergedTvStream.streamMode = 'hls';
+        } else if (!parsed.settings?.tvStream?.streamMode) {
+          mergedTvStream.streamMode = 'embed';
+        }
+        return {
+          ...DEFAULT_DATA,
+          ...parsed,
+          settings: {
+            ...DEFAULT_DATA.settings,
+            ...(parsed.settings || {}),
+            activeSlides: { ...DEFAULT_DATA.settings.activeSlides, ...(parsed.settings?.activeSlides || {}) },
+            tvStream: mergedTvStream
+          },
+          demographics: { ...DEFAULT_DATA.demographics, ...(parsed.demographics || {}) },
+          apbdes: { ...DEFAULT_DATA.apbdes, ...(parsed.apbdes || {}) },
+          services: { ...DEFAULT_DATA.services, ...(parsed.services || {}) },
+          profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) }
+        };
+      } catch (err) {
+        console.error('Gagal memuat data:', err);
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveAppData(notify = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        if (broadcastChannel) {
+          broadcastChannel.postMessage({ type: 'DATA_UPDATED', timestamp: Date.now() });
+        }
+        if (notify) {
+          showToast('Perubahan disimpan & langsung disinkronkan ke layar TV!', 'success');
+        }
+        refreshTVDisplay();
+      } catch (err) {
+        showToast('Gagal menyimpan data (kapasitas penyimpanan penuh).', 'error');
+      }
+    }
+
+    if (broadcastChannel) {
+      broadcastChannel.onmessage = (event) => {
+        if (event.data && event.data.type === 'DATA_UPDATED') {
+          appData = loadAppData();
+          refreshTVDisplay(true);
+          if (currentMode === 'admin') {
+            renderAdminTab();
+          }
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        appData = loadAppData();
+        refreshTVDisplay(true);
+        if (currentMode === 'admin') {
+          renderAdminTab();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 3. JAM DIGITAL WITA & CUACA REAL-TIME (OPEN-METEO PINOGALUMAN/BOLMUT)
+    // =========================================================================
+    function updateClockWITA() {
+      const now = new Date();
+      const timeFormatter = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Makassar',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Makassar',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const clockEl = document.getElementById('tv-clock');
+      const dateEl = document.getElementById('tv-date');
+      if (clockEl) clockEl.textContent = timeFormatter.format(now).replace(/\./g, ':');
+      if (dateEl) dateEl.textContent = dateFormatter.format(now);
+    }
+
+    async function fetchWeatherPinogaluman() {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=0.8667&longitude=123.3167&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FMakassar';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Weather API unavailable');
+        const data = await res.json();
+        const cur = data.current;
+        if (!cur) return;
+
+        const temp = Math.round(cur.temperature_2m);
+        const humidity = cur.relative_humidity_2m;
+        const wind = Math.round(cur.wind_speed_10m);
+        const code = cur.weather_code;
+
+        const weatherInfo = decodeWeatherCode(code);
+        document.getElementById('weather-temp').textContent = `${temp}°C`;
+        document.getElementById('weather-desc').textContent = weatherInfo.label;
+        document.getElementById('weather-humidity').textContent = `Kelembapan: ${humidity}%`;
+        document.getElementById('weather-wind').textContent = `Angin: ${wind} km/j`;
+        document.getElementById('weather-icon').innerHTML = weatherInfo.svg;
+      } catch (e) {
+        console.info('Menggunakan data cuaca cadangan lokal.');
+      }
+    }
+
+    function decodeWeatherCode(code) {
+      if (code === 0) {
+        return {
+          label: 'Cerah',
+          svg: `<svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`
+        };
+      }
+      if ([1, 2, 3].includes(code)) {
+        return {
+          label: 'Cerah Berawan',
+          svg: `<svg class="w-6 h-6 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>`
+        };
+      }
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+        return {
+          label: 'Hujan Ringan',
+          svg: `<svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M16 14v6m-4-4v6m-4-6v6"/></svg>`
+        };
+      }
+      if ([95, 96, 99].includes(code)) {
+        return {
+          label: 'Hujan Petir',
+          svg: `<svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+        };
+      }
+      return {
+        label: 'Berawan',
+        svg: `<svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>`
+      };
+    }
+
+    // =========================================================================
+    // 4. LOGIKA SLIDE, LOGO & MULTI-SOURCE STREAMING TVONE
+    // =========================================================================
+    const SLIDE_DEFINITIONS = [
+      { key: 'pengumuman', title: 'Pengumuman & Agenda', short: '1. Pengumuman & Agenda' },
+      { key: 'penduduk', title: 'Statistik Kependudukan', short: '2. Kependudukan' },
+      { key: 'apbdes', title: 'APBDes & Pembangunan', short: '3. APBDes & Pembangunan' },
+      { key: 'pelayanan', title: 'Pelayanan Administrasi', short: '4. Pelayanan Desa' },
+      { key: 'profil', title: 'Profil, Potensi & Galeri', short: '5. Profil & Galeri' }
+    ];
+
+    function getEnabledSlides() {
+      const enabled = SLIDE_DEFINITIONS.filter(s => appData.settings.activeSlides[s.key] !== false);
+      return enabled.length > 0 ? enabled : SLIDE_DEFINITIONS;
+    }
+
+    let hlsInstance = null;
+    let activeStreamSignature = '';
+
+    function normalizeStreamUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return DEFAULT_DATA.settings.tvStream.embedUrl;
+      const ytWatchMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/);
+      if (ytWatchMatch && ytWatchMatch[1]) {
+        return `https://www.youtube.com/embed/${ytWatchMatch[1]}?autoplay=1&mute=1&rel=0`;
+      }
+      return url;
+    }
+
+    function openTvOnePopup() {
+      const width = 640;
+      const height = 380;
+      const left = Math.max(20, window.screen.width - width - 30);
+      const top = Math.max(40, window.screen.height - height - 90);
+      window.open(
+        'https://www.youtube.com/@tvOneNews/live',
+        'tvOneLiveWindow',
+        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`
+      );
+    }
+
+    function destroyHlsPlayer() {
+      if (hlsInstance) {
+        try {
+          hlsInstance.destroy();
+        } catch (e) {}
+        hlsInstance = null;
+      }
+      const videoEl = document.getElementById('tvone-hls-video');
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+        videoEl.load();
+      }
+    }
+
+    function startHlsPlayback(customUrl) {
+      const videoEl = document.getElementById('tvone-hls-video');
+      const fallbackEl = document.getElementById('tvone-stream-fallback');
+      const fallbackMsgEl = document.getElementById('tvone-fallback-msg');
+      const statusEl = document.getElementById('tvone-stream-status');
+      if (!videoEl) return;
+
+      destroyHlsPlayer();
+      if (fallbackEl) fallbackEl.classList.add('hidden');
+      if (statusEl) statusEl.textContent = 'Menghubungkan jalur HLS tvOne...';
+
+      const candidateUrls = [];
+      if (customUrl && customUrl.trim()) candidateUrls.push(customUrl.trim());
+      TVONE_HLS_SOURCES.forEach(u => {
+        if (!candidateUrls.includes(u)) candidateUrls.push(u);
+      });
+
+      const trySource = (idx) => {
+        if (idx >= candidateUrls.length) {
+          if (statusEl) statusEl.textContent = 'Jalur HLS dibatasi browser/jaringan';
+          if (fallbackMsgEl) {
+            fallbackMsgEl.textContent = IS_FILE_PROTOCOL
+              ? 'Jalur HLS dibatasi pada mode file://. Jalankan lewat http://localhost:8080 atau klik "Buka Jendela tvOne" di bawah.'
+              : 'Server HLS sedang tidak merespons. Klik "Ke YouTube" di pojok kanan atas atau buka Jendela tvOne.';
+          }
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+          return;
+        }
+
+        const streamUrl = candidateUrls[idx];
+
+        if (window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+            manifestLoadingTimeOut: 8000,
+            levelLoadingTimeOut: 8000
+          });
+          hlsInstance.loadSource(streamUrl);
+          hlsInstance.attachMedia(videoEl);
+
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            if (statusEl) statusEl.textContent = `Siaran HLS Aktif (Server ${idx + 1})`;
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+            videoEl.play().catch(() => {
+              if (statusEl) statusEl.textContent = 'Klik tombol Play pada layar video';
+            });
+          });
+
+          hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+            if (data && data.fatal) {
+              destroyHlsPlayer();
+              trySource(idx + 1);
+            }
+          });
+        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          videoEl.src = streamUrl;
+          videoEl.onloadedmetadata = () => {
+            if (statusEl) statusEl.textContent = 'Siaran HLS Aktif';
+            videoEl.play().catch(() => {});
+          };
+          videoEl.onerror = () => {
+            trySource(idx + 1);
+          };
+        } else {
+          if (fallbackMsgEl) {
+            fallbackMsgEl.textContent = 'Browser tidak mendukung pemutaran HLS langsung. Klik "Buka Jendela tvOne".';
+          }
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+        }
+      };
+
+      trySource(0);
+    }
+
+    function syncTvStreamSidebar(forceReload = false) {
+      const streamCfg = appData.settings.tvStream || DEFAULT_DATA.settings.tvStream;
+      const sidebar = document.getElementById('tv-livestream-sidebar');
+      const videoEl = document.getElementById('tvone-hls-video');
+      const iframeEl = document.getElementById('tvone-stream-iframe');
+      const fallbackEl = document.getElementById('tvone-stream-fallback');
+      const fallbackMsgEl = document.getElementById('tvone-fallback-msg');
+      const toggleBtn = document.getElementById('btn-toggle-tvone');
+      const modeBtn = document.getElementById('btn-switch-stream-mode');
+      const subtitleEl = document.getElementById('tv-stream-subtitle');
+      const statusEl = document.getElementById('tvone-stream-status');
+
+      if (!sidebar) return;
+
+      if (streamCfg.enabled === false) {
+        sidebar.classList.add('hidden');
+        sidebar.classList.remove('flex');
+        if (toggleBtn) {
+          toggleBtn.classList.remove('bg-rose-600/90');
+          toggleBtn.classList.add('bg-white/10');
+        }
+        destroyHlsPlayer();
+        if (iframeEl) iframeEl.src = '';
+        activeStreamSignature = '';
+        return;
+      }
+
+      sidebar.classList.remove('hidden');
+      sidebar.classList.add('flex');
+      if (toggleBtn) {
+        toggleBtn.classList.add('bg-rose-600/90');
+        toggleBtn.classList.remove('bg-white/10');
+      }
+
+      const mode = streamCfg.streamMode || (IS_FILE_PROTOCOL ? 'hls' : 'embed');
+      const targetUrl = mode === 'embed'
+        ? normalizeStreamUrl(streamCfg.embedUrl)
+        : (streamCfg.hlsUrl || TVONE_HLS_SOURCES[0]).trim();
+      const signature = `${mode}::${targetUrl}`;
+
+      if (modeBtn) {
+        modeBtn.textContent = mode === 'embed' ? 'Ke HLS TV' : 'Ke YouTube';
+      }
+      if (subtitleEl) {
+        subtitleEl.textContent = mode === 'embed'
+          ? 'Mode YouTube Live (via http://localhost)'
+          : 'Mode HLS TV Langsung';
+      }
+
+      if (forceReload || activeStreamSignature !== signature) {
+        activeStreamSignature = signature;
+
+        if (mode === 'embed') {
+          destroyHlsPlayer();
+          if (videoEl) videoEl.classList.add('hidden');
+          if (iframeEl) iframeEl.classList.remove('hidden');
+
+          if (IS_FILE_PROTOCOL && targetUrl.includes('youtube.com')) {
+            if (iframeEl) iframeEl.src = '';
+            if (statusEl) statusEl.textContent = 'Mode file:// terdeteksi';
+            if (fallbackMsgEl) {
+              fallbackMsgEl.textContent = 'YouTube mewajibkan akses http://localhost (bukan file://). Jalankan via http://localhost:8080 atau klik tombol di bawah.';
+            }
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+          } else {
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+            if (iframeEl) iframeEl.src = targetUrl;
+            if (statusEl) statusEl.textContent = 'Memutar Siaran YouTube Live tvOne';
+          }
+        } else {
+          if (iframeEl) {
+            iframeEl.src = '';
+            iframeEl.classList.add('hidden');
+          }
+          if (videoEl) videoEl.classList.remove('hidden');
+          startHlsPlayback(targetUrl);
+        }
+      }
+
+      const titleEl = document.getElementById('tv-stream-title');
+      const kadesEl = document.getElementById('sidebar-kades-name');
+      const sekdesEl = document.getElementById('sidebar-sekdes-name');
+      const wifiEl = document.getElementById('sidebar-wifi-ssid');
+      const emerEl = document.getElementById('sidebar-emergency-info');
+
+      if (titleEl) titleEl.textContent = streamCfg.title || 'Siaran Langsung tvOne';
+      if (kadesEl) kadesEl.textContent = appData.settings.kepalaDesa;
+      if (sekdesEl) sekdesEl.textContent = appData.settings.sekretarisDesa;
+      if (wifiEl) wifiEl.textContent = streamCfg.wifiSsid || 'Desa_Dalapuli_FreeWiFi';
+      if (emerEl) emerEl.textContent = streamCfg.emergencyInfo || '';
+    }
+
+    function reloadTvStream() {
+      syncTvStreamSidebar(true);
+      showToast('Memuat ulang siaran langsung tvOne...', 'info');
+    }
+
+    function cycleStreamMode() {
+      if (!appData.settings.tvStream) {
+        appData.settings.tvStream = { ...DEFAULT_DATA.settings.tvStream };
+      }
+      const nextMode = (appData.settings.tvStream.streamMode === 'embed') ? 'hls' : 'embed';
+      if (nextMode === 'embed' && IS_FILE_PROTOCOL) {
+        showToast('YouTube memerlukan http://localhost:8080. Membuka jendela siaran tvOne...', 'info');
+        openTvOnePopup();
+        return;
+      }
+      appData.settings.tvStream.streamMode = nextMode;
+      saveAppData(false);
+      syncTvStreamSidebar(true);
+      showToast(
+        nextMode === 'hls'
+          ? 'Beralih ke pemutar HLS TV Langsung.'
+          : 'Beralih ke pemutar YouTube Live tvOne.',
+        'info'
+      );
+    }
+
+    function toggleTvStreamMute() {
+      const videoEl = document.getElementById('tvone-hls-video');
+      const muteBtn = document.getElementById('btn-tvone-unmute');
+      const mode = appData.settings.tvStream?.streamMode || 'hls';
+      if (mode === 'embed') {
+        showToast('Gunakan tombol speaker di dalam layar video YouTube.', 'info');
+        return;
+      }
+      if (!videoEl) return;
+      videoEl.muted = !videoEl.muted;
+      if (!videoEl.muted) {
+        videoEl.volume = 1.0;
+        videoEl.play().catch(() => {});
+      }
+      if (muteBtn) {
+        muteBtn.textContent = videoEl.muted ? '🔊 Suara' : '🔇 Bisukan';
+      }
+    }
+
+    function toggleTvStreamPanel() {
+      if (!appData.settings.tvStream) {
+        appData.settings.tvStream = { ...DEFAULT_DATA.settings.tvStream };
+      }
+      appData.settings.tvStream.enabled = !(appData.settings.tvStream.enabled !== false);
+      saveAppData(false);
+      showToast(
+        appData.settings.tvStream.enabled ? 'Panel Siaran tvOne diaktifkan.' : 'Panel Siaran tvOne disembunyikan.',
+        'info'
+      );
+    }
+
+    function renderTvLogo() {
+      const logoBox = document.getElementById('tv-logo-box');
+      if (!logoBox) return;
+      const logoUrl = (appData.settings.logoUrl || '').trim();
+      if (logoUrl) {
+        logoBox.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Logo Pemerintahan Desa" class="w-full h-full object-contain p-1" onerror="resetBrokenLogo(this)" />`;
+      } else {
+        logoBox.innerHTML = DEFAULT_LOGO_SVG;
+      }
+    }
+
+    function refreshTVDisplay(showSyncFlash = false) {
+      renderTvLogo();
+      document.getElementById('tv-village-title').textContent = appData.settings.namaDesa;
+      document.getElementById('tv-village-subtitle').textContent = appData.settings.subJudul;
+      document.getElementById('slide-timer-label').textContent = `${appData.settings.slideDuration}d`;
+
+      syncTvStreamSidebar(false);
+
+      if (showSyncFlash) {
+        const badge = document.getElementById('tv-sync-badge');
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        setTimeout(() => {
+          badge.classList.add('hidden');
+          badge.classList.remove('inline-flex');
+        }, 3500);
+      }
+
+      const items = appData.settings.runningTexts.length > 0
+        ? appData.settings.runningTexts
+        : ['SELAMAT DATANG DI SISTEM INFORMASI DIGITAL PEMERINTAH DESA DALAPULI.'];
+      const segmentHTML = items.map(t => `
+        <span class="inline-flex items-center mx-6">
+          <span class="w-2 h-2 rounded-full bg-amber-400 mr-3"></span>
+          ${escapeHtml(t)}
+        </span>
+      `).join('');
+      document.getElementById('tv-marquee-track').innerHTML = segmentHTML + segmentHTML;
+
+      const enabled = getEnabledSlides();
+      if (currentSlideIndex >= enabled.length) currentSlideIndex = 0;
+      renderSlideIndicators(enabled);
+      renderCurrentSlide(enabled[currentSlideIndex]);
+    }
+
+    function renderSlideIndicators(enabled) {
+      const container = document.getElementById('slide-indicators');
+      container.innerHTML = enabled.map((s, idx) => {
+        const active = idx === currentSlideIndex;
+        return `
+          <button onclick="goToSlide(${idx})" class="px-3 py-1 rounded-xl text-xs lg:text-sm font-bold transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-amber-400 text-gov-950 shadow-sm'
+              : 'bg-white/10 text-emerald-100 hover:bg-white/20'
+          }">
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-gov-950' : 'bg-emerald-400/50'}"></span>
+            ${escapeHtml(s.short)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToSlide(idx) {
+      const enabled = getEnabledSlides();
+      currentSlideIndex = (idx + enabled.length) % enabled.length;
+      slideElapsedMs = 0;
+      updateProgressBar();
+      renderSlideIndicators(enabled);
+      renderCurrentSlide(enabled[currentSlideIndex]);
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlideIndex + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlideIndex - 1);
+    }
+
+    function toggleAutoPlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
+      document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
+      document.getElementById('slide-status-text').textContent = isPlaying ? 'Rotasi Otomatis Aktif' : 'Rotasi Dijeda';
+    }
+
+    function updateProgressBar() {
+      const durationMs = Math.max(5, Number(appData.settings.slideDuration) || 15) * 1000;
+      const pct = Math.min(100, (slideElapsedMs / durationMs) * 100);
+      document.getElementById('slide-progress-bar').style.width = `${pct}%`;
+    }
+
+    function startSlideLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        updateClockWITA();
+        if (currentMode !== 'tv' || !isPlaying) return;
+        const durationMs = Math.max(5, Number(appData.settings.slideDuration) || 15) * 1000;
+        slideElapsedMs += 100;
+        if (slideElapsedMs >= durationMs) {
+          slideElapsedMs = 0;
+          nextSlide();
+        } else {
+          updateProgressBar();
+        }
+      }, 100);
+    }
+
+    // =========================================================================
+    // 5. RENDER MASING-MASING HALAMAN SLIDE TV DISPLAY
+    // =========================================================================
+    function renderCurrentSlide(slideObj) {
+      const container = document.getElementById('tv-slide-container');
+      if (!slideObj) return;
+
+      let html = '';
+      switch (slideObj.key) {
+        case 'pengumuman':
+          html = renderSlidePengumuman();
+          break;
+        case 'penduduk':
+          html = renderSlidePenduduk();
+          break;
+        case 'apbdes':
+          html = renderSlideApbdes();
+          break;
+        case 'pelayanan':
+          html = renderSlidePelayanan();
+          break;
+        case 'profil':
+          html = renderSlideProfil();
+          break;
+      }
+      container.innerHTML = `<div class="slide-animate h-full flex flex-col">${html}</div>`;
+    }
+
+    function renderSlidePengumuman() {
+      const anns = appData.announcements;
+      const agds = appData.agendas;
+
+      const badgeColor = (p) => {
+        if (p === 'Penting') return 'bg-rose-100 text-rose-800 border-rose-300';
+        if (p === 'Pelayanan') return 'bg-amber-100 text-amber-800 border-amber-300';
+        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      };
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+          <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 lg:p-6 flex flex-col">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gov-800 text-amber-400 flex items-center justify-center shadow-sm">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                </div>
+                <div>
+                  <h2 class="text-xl lg:text-2xl font-extrabold text-gov-950">Pengumuman Resmi Desa</h2>
+                  <p class="text-xs lg:text-sm text-slate-500 font-medium">Informasi terbaru Pemerintah Desa Dalapuli untuk masyarakat</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-gov-50 text-gov-800 text-xs lg:text-sm font-bold border border-gov-100">
+                ${anns.length} Informasi
+              </span>
+            </div>
+
+            <div class="flex-1 flex flex-col gap-3.5 overflow-y-auto pr-1">
+              ${anns.length === 0 ? '<p class="text-slate-400 text-center py-10">Belum ada pengumuman.</p>' : anns.map(a => `
+                <article class="p-4 lg:p-5 rounded-2xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200/80 transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide border ${badgeColor(a.prioritas)}">
+                        ${escapeHtml(a.prioritas)}
+                      </span>
+                      <span class="text-xs lg:text-sm font-semibold text-slate-500 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-gov-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        ${escapeHtml(a.tanggal)}
+                      </span>
+                    </div>
+                    <h3 class="text-base lg:text-xl font-extrabold text-slate-900 leading-snug mb-1.5">${escapeHtml(a.judul)}</h3>
+                    <p class="text-sm lg:text-base text-slate-600 leading-relaxed">${escapeHtml(a.isi)}</p>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-gradient-to-b from-gov-900 to-gov-950 text-white rounded-3xl shadow-md p-5 lg:p-6 flex flex-col">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-white/15">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500 text-gov-950 flex items-center justify-center shadow">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                </div>
+                <div>
+                  <h2 class="text-xl lg:text-2xl font-extrabold text-white">Agenda Kegiatan</h2>
+                  <p class="text-xs lg:text-sm text-emerald-200">Jadwal kegiatan pemerintahan & warga</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-1 flex flex-col gap-3 overflow-y-auto pr-1">
+              ${agds.length === 0 ? '<p class="text-emerald-200/60 text-center py-10">Belum ada agenda terjadwal.</p>' : agds.map(ag => `
+                <div class="p-3.5 lg:p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-gov-950 font-extrabold text-xs">
+                      ${escapeHtml(ag.tanggal)} • ${escapeHtml(ag.waktu)}
+                    </span>
+                  </div>
+                  <h3 class="text-sm lg:text-lg font-bold text-white leading-snug mb-1.5">${escapeHtml(ag.kegiatan)}</h3>
+                  <div class="text-xs lg:text-sm text-emerald-200 flex flex-col gap-0.5">
+                    <span class="flex items-center gap-1.5">
+                      <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                      ${escapeHtml(ag.lokasi)}
+                    </span>
+                    <span class="text-emerald-100/75 text-xs">Peserta: ${escapeHtml(ag.peserta)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlidePenduduk() {
+      const d = appData.demographics;
+      const total = Math.max(1, Number(d.totalPenduduk) || 1);
+      const pctLaki = ((Number(d.lakiLaki) / total) * 100).toFixed(1);
+      const pctPerempuan = ((Number(d.perempuan) / total) * 100).toFixed(1);
+      const maxPendidikan = Math.max(...d.pendidikan.map(p => Number(p.jumlah) || 0), 1);
+      const maxPekerjaan = Math.max(...d.pekerjaan.map(p => Number(p.jumlah) || 0), 1);
+
+      return `
+        <div class="flex flex-col gap-4 lg:gap-5 h-full">
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 lg:gap-3.5">
+            <div class="bg-gradient-to-br from-gov-900 to-gov-800 text-white rounded-2xl p-4 shadow-sm border-b-4 border-amber-400">
+              <div class="text-xs font-semibold text-emerald-200 uppercase tracking-wider">Total Penduduk</div>
+              <div class="text-2xl lg:text-3xl font-extrabold mt-1 text-white">${formatNumber(d.totalPenduduk)} <span class="text-sm font-semibold text-amber-300">Jiwa</span></div>
+              <div class="text-[11px] text-emerald-200 mt-1">Data Desa Dalapuli</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Laki-Laki</div>
+              <div class="text-2xl lg:text-3xl font-extrabold text-gov-800 mt-1">${formatNumber(d.lakiLaki)}</div>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gov-600 rounded-full" style="width:${pctLaki}%"></div></div>
+                <span class="text-xs font-extrabold text-gov-700">${pctLaki}%</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Perempuan</div>
+              <div class="text-2xl lg:text-3xl font-extrabold text-amber-600 mt-1">${formatNumber(d.perempuan)}</div>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:${pctPerempuan}%"></div></div>
+                <span class="text-xs font-extrabold text-amber-600">${pctPerempuan}%</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Kepala Keluarga</div>
+              <div class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">${formatNumber(d.kepalaKeluarga)} <span class="text-sm font-bold text-slate-500">KK</span></div>
+              <div class="text-[11px] text-slate-500 mt-1">Tersebar di ${d.dusun.length} Dusun</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 col-span-2 sm:col-span-1">
+              <div class="text-xs font-bold text-slate-500 uppercase">Luas Wilayah</div>
+              <div class="text-2xl lg:text-3xl font-extrabold text-gov-900 mt-1">${escapeHtml(d.luasWilayah)}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Kec. Pinogaluman</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 flex-1">
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg lg:text-xl font-extrabold text-gov-950 mb-1">Sebaran Penduduk Per Dusun</h3>
+                <p class="text-xs lg:text-sm text-slate-500 mb-4">Komposisi Kepala Keluarga (KK) dan Jiwa</p>
+                <div class="space-y-4">
+                  ${d.dusun.map((dsn, i) => {
+                    const pct = Math.min(100, Math.round((Number(dsn.jiwa) / total) * 100));
+                    const colors = ['bg-gov-700', 'bg-emerald-500', 'bg-amber-500'];
+                    return `
+                      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <div class="flex justify-between items-center mb-1.5">
+                          <span class="font-extrabold text-sm lg:text-base text-slate-800">${escapeHtml(dsn.nama)}</span>
+                          <span class="px-2.5 py-0.5 rounded-lg bg-gov-100 text-gov-900 font-extrabold text-xs lg:text-sm">${formatNumber(dsn.jiwa)} Jiwa</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-1.5">
+                          <div class="h-full ${colors[i % colors.length]} rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-500 font-semibold">
+                          <span>Jumlah KK: <strong class="text-slate-800">${formatNumber(dsn.kk)} KK</strong></span>
+                          <span>Proporsi: <strong class="text-gov-800">${pct}%</strong></span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col">
+              <h3 class="text-lg lg:text-xl font-extrabold text-gov-950 mb-1">Tingkat Pendidikan Warga</h3>
+              <p class="text-xs lg:text-sm text-slate-500 mb-4">Distribusi jenjang pendidikan penduduk</p>
+              <div class="flex-1 flex flex-col justify-center space-y-3.5">
+                ${d.pendidikan.map(p => {
+                  const pct = Math.round((Number(p.jumlah) / maxPendidikan) * 100);
+                  return `
+                    <div>
+                      <div class="flex justify-between text-xs lg:text-sm font-bold text-slate-700 mb-1">
+                        <span>${escapeHtml(p.jenjang)}</span>
+                        <span class="text-gov-800 font-extrabold">${formatNumber(p.jumlah)} Jiwa</span>
+                      </div>
+                      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-gov-800 to-emerald-500 rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col">
+              <h3 class="text-lg lg:text-xl font-extrabold text-gov-950 mb-1">Mata Pencaharian Utama</h3>
+              <p class="text-xs lg:text-sm text-slate-500 mb-4">Sektor pekerjaan masyarakat Desa Dalapuli</p>
+              <div class="flex-1 flex flex-col justify-center space-y-3.5">
+                ${d.pekerjaan.map(pk => {
+                  const pct = Math.round((Number(pk.jumlah) / maxPekerjaan) * 100);
+                  return `
+                    <div>
+                      <div class="flex justify-between text-xs lg:text-sm font-bold text-slate-700 mb-1">
+                        <span class="truncate pr-2">${escapeHtml(pk.jenis)}</span>
+                        <span class="text-amber-700 font-extrabold shrink-0">${formatNumber(pk.jumlah)} Jiwa</span>
+                      </div>
+                      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideApbdes() {
+      const apb = appData.apbdes;
+      const totalBelanja = Math.max(1, Number(apb.belanja) || 1);
+
+      return `
+        <div class="flex flex-col gap-4 h-full">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gradient-to-r from-gov-900 to-gov-800 text-white rounded-2xl p-4 lg:p-5 shadow-sm flex items-center justify-between">
+              <div>
+                <div class="text-xs lg:text-sm font-bold text-emerald-200 uppercase">Pendapatan Desa TA ${escapeHtml(apb.tahunAnggaran)}</div>
+                <div class="text-2xl lg:text-3xl font-extrabold text-white mt-1">${formatRupiah(apb.pendapatan)}</div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-amber-400">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border-l-4 border-amber-500 flex items-center justify-between">
+              <div>
+                <div class="text-xs lg:text-sm font-bold text-slate-500 uppercase">Total Belanja Desa</div>
+                <div class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">${formatRupiah(apb.belanja)}</div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border-l-4 border-gov-600 flex items-center justify-between">
+              <div>
+                <div class="text-xs lg:text-sm font-bold text-slate-500 uppercase">Pembiayaan / SiLPA</div>
+                <div class="text-2xl lg:text-3xl font-extrabold text-gov-800 mt-1">${formatRupiah(apb.pembiayaan)}</div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-gov-700">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 flex-1">
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col">
+              <h3 class="text-lg lg:text-xl font-extrabold text-gov-950 mb-1">Alokasi Belanja Per Bidang</h3>
+              <p class="text-xs lg:text-sm text-slate-500 mb-3.5">Transparansi anggaran & persentase realisasi</p>
+              <div class="flex-1 flex flex-col justify-between space-y-3">
+                ${apb.bidang.map(b => {
+                  const porsi = ((Number(b.anggaran) / totalBelanja) * 100).toFixed(1);
+                  return `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                      <div class="flex justify-between items-start gap-2 mb-1">
+                        <span class="text-xs lg:text-sm font-bold text-slate-800 leading-tight">${escapeHtml(b.nama)}</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-gov-800 shrink-0">Realisasi ${b.realisasi}%</span>
+                      </div>
+                      <div class="flex justify-between items-center text-xs lg:text-sm font-extrabold text-gov-900 mb-1.5">
+                        <span>${formatRupiah(b.anggaran)}</span>
+                        <span class="text-slate-400 font-semibold">(${porsi}% dari Belanja)</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-gov-600 rounded-full" style="width: ${Math.min(100, b.realisasi)}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col">
+              <div class="flex items-center justify-between mb-3.5">
+                <div>
+                  <h3 class="text-lg lg:text-xl font-extrabold text-gov-950">Progres Pembangunan & Kegiatan Fisik</h3>
+                  <p class="text-xs lg:text-sm text-slate-500">Realisasi pembangunan infrastruktur & pemberdayaan Desa Dalapuli</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs">TA ${escapeHtml(apb.tahunAnggaran)}</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1">
+                ${apb.proyek.map(pr => {
+                  const isDone = Number(pr.progres) >= 100;
+                  return `
+                    <div class="p-4 rounded-2xl border ${isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isDone ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-gov-950'}">
+                            ${escapeHtml(pr.status)}
+                          </span>
+                          <span class="text-xs font-bold text-slate-500">${escapeHtml(pr.sumberDana)}</span>
+                        </div>
+                        <h4 class="text-sm lg:text-base font-extrabold text-slate-900 leading-snug mb-1.5">${escapeHtml(pr.nama)}</h4>
+                        <p class="text-xs text-slate-600 font-medium mb-2">Lokasi: <strong>${escapeHtml(pr.lokasi)}</strong></p>
+                      </div>
+                      <div>
+                        <div class="flex justify-between items-center text-xs lg:text-sm font-extrabold mb-1">
+                          <span class="text-gov-900">${formatRupiah(pr.anggaran)}</span>
+                          <span class="${isDone ? 'text-emerald-700' : 'text-amber-700'}">${pr.progres}%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                          <div class="h-full ${isDone ? 'bg-emerald-600' : 'bg-amber-500'} rounded-full" style="width:${Math.min(100, pr.progres)}%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlidePelayanan() {
+      const srv = appData.services;
+
+      return `
+        <div class="flex flex-col gap-4 h-full">
+          <div class="bg-gradient-to-r from-gov-900 via-gov-800 to-gov-900 text-white rounded-3xl p-4 lg:p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-3.5 border-b border-white/15">
+              <div>
+                <h2 class="text-xl lg:text-2xl font-extrabold text-white">Standar Pelayanan Administrasi Desa Dalapuli</h2>
+                <p class="text-xs lg:text-sm text-emerald-200 font-medium mt-0.5">${escapeHtml(srv.jamLayanan)}</p>
+              </div>
+              <div class="px-4 py-2 rounded-2xl bg-amber-400 text-gov-950 font-extrabold text-xs lg:text-sm shadow">
+                ${escapeHtml(srv.biayaLayanan)}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${srv.alur.map(step => `
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-3 flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-xl bg-amber-400 text-gov-950 font-extrabold text-base flex items-center justify-center shrink-0">
+                    ${escapeHtml(step.langkah)}
+                  </div>
+                  <div>
+                    <div class="font-extrabold text-sm lg:text-base text-white">${escapeHtml(step.judul)}</div>
+                    <div class="text-xs text-emerald-100/85 leading-snug mt-0.5">${escapeHtml(step.desc)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 flex-1">
+            ${srv.daftarLayanan.map(item => `
+              <div class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-2.5">
+                    <h3 class="text-base lg:text-lg font-extrabold text-gov-950 leading-snug">${escapeHtml(item.nama)}</h3>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-gov-800 font-extrabold text-xs shrink-0">
+                      ± ${escapeHtml(item.waktu)}
+                    </span>
+                  </div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Persyaratan Berkas:</div>
+                  <ul class="space-y-1.5">
+                    ${item.syarat.map(s => `
+                      <li class="text-xs lg:text-sm text-slate-700 font-medium flex items-start gap-2">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>${escapeHtml(s)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-gov-700">
+                  <span>Loket Pelayanan Umum</span>
+                  <span class="text-amber-600">Biaya: Rp 0 (Gratis)</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideProfil() {
+      const pr = appData.profile;
+      const photos = pr.galeri.length > 0 ? pr.galeri : DEFAULT_DATA.profile.galeri;
+      if (galleryPhotoIndex >= photos.length) galleryPhotoIndex = 0;
+      const activePhoto = photos[galleryPhotoIndex];
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+          <div class="lg:col-span-6 flex flex-col gap-4 justify-between">
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-3 py-1 rounded-full bg-gov-100 text-gov-900 font-extrabold text-xs uppercase tracking-wider">Visi & Misi Desa Dalapuli</span>
+                <span class="text-xs font-bold text-slate-500">Kepala Desa: <strong class="text-gov-900">${escapeHtml(appData.settings.kepalaDesa)}</strong></span>
+              </div>
+              <blockquote class="p-3.5 rounded-2xl bg-gradient-to-r from-gov-900 to-gov-800 text-amber-300 font-bold text-sm lg:text-base italic leading-relaxed mb-3">
+                ${escapeHtml(pr.visi)}
+              </blockquote>
+              <div class="space-y-1.5">
+                ${pr.misi.map((m, i) => `
+                  <div class="flex items-start gap-2.5 text-xs lg:text-sm text-slate-700 font-medium">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-gov-800 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span>${escapeHtml(m)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg lg:text-xl font-extrabold text-gov-950 mb-1">Potensi Unggulan Desa Dalapuli</h3>
+                <p class="text-xs lg:text-sm text-slate-500 mb-3">${escapeHtml(pr.profilSingkat)}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${pr.potensi.map(pot => `
+                  <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                    <span class="text-[11px] font-extrabold uppercase text-amber-700 block mb-1">${escapeHtml(pot.kategori)}</span>
+                    <h4 class="text-sm lg:text-base font-extrabold text-gov-950 leading-snug mb-1">${escapeHtml(pot.judul)}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(pot.deskripsi)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-gov-950 rounded-3xl p-5 shadow-md text-white flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-xl lg:text-2xl font-extrabold text-white">Dokumentasi & Galeri Kegiatan</h3>
+                <p class="text-xs lg:text-sm text-emerald-200">Kegiatan Pemerintahan dan Kemasyarakatan Desa Dalapuli</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="prevGalleryPhoto()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="Foto Sebelumnya">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-gov-950 font-extrabold text-xs">
+                  ${galleryPhotoIndex + 1} / ${photos.length}
+                </span>
+                <button onclick="nextGalleryPhoto()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="Foto Berikutnya">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="relative flex-1 min-h-[260px] rounded-2xl overflow-hidden bg-gov-900 border border-white/15">
+              <img
+                src="${escapeHtml(activePhoto.url)}"
+                alt="${escapeHtml(activePhoto.judul)}"
+                onerror="this.onerror=null;this.src='https://placehold.co/1200x700/064e3b/fbbf24?text=Kegiatan+Pemerintah+Desa+Dalapuli';"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 lg:p-5">
+                <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-400 text-gov-950 font-extrabold text-xs mb-1.5">
+                  ${escapeHtml(activePhoto.tanggal)}
+                </span>
+                <h4 class="text-base lg:text-xl font-extrabold text-white leading-snug">
+                  ${escapeHtml(activePhoto.judul)}
+                </h4>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mt-3">
+              ${photos.slice(0, 3).map((ph, idx) => `
+                <button onclick="selectGalleryPhoto(${idx})" class="relative h-16 lg:h-20 rounded-xl overflow-hidden border-2 transition ${idx === galleryPhotoIndex ? 'border-amber-400 scale-[1.01]' : 'border-transparent opacity-65 hover:opacity-100'}">
+                  <img
+                    src="${escapeHtml(ph.url)}"
+                    alt="${escapeHtml(ph.judul)}"
+                    onerror="this.onerror=null;this.src='https://placehold.co/400x250/064e3b/ffffff?text=Foto+Desa';"
+                    class="w-full h-full object-cover"
+                  />
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextGalleryPhoto() {
+      const photos = appData.profile.galeri;
+      if (!photos.length) return;
+      galleryPhotoIndex = (galleryPhotoIndex + 1) % photos.length;
+      renderCurrentSlide({ key: 'profil' });
+    }
+
+    function prevGalleryPhoto() {
+      const photos = appData.profile.galeri;
+      if (!photos.length) return;
+      galleryPhotoIndex = (galleryPhotoIndex - 1 + photos.length) % photos.length;
+      renderCurrentSlide({ key: 'profil' });
+    }
+
+    function selectGalleryPhoto(idx) {
+      galleryPhotoIndex = idx;
+      renderCurrentSlide({ key: 'profil' });
+    }
+
+    // =========================================================================
+    // 6. NAVIGASI MODE (TV DISPLAY <-> PANEL ADMIN) & FULLSCREEN
+    // =========================================================================
+    function switchMode(mode) {
+      currentMode = mode;
+      const tvEl = document.getElementById('tv-display-view');
+      const adminEl = document.getElementById('admin-panel-view');
+
+      if (mode === 'admin') {
+        try {
+          if (window.location.hash !== '#admin') {
+            window.location.hash = 'admin';
+          }
+        } catch (e) {}
+        tvEl.classList.add('hidden');
+        adminEl.classList.remove('hidden');
+        adminEl.classList.add('flex');
+        renderAdminTab();
+      } else {
+        try {
+          if (window.location.hash) {
+            if (window.location.protocol !== 'blob:') {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+            } else {
+              window.location.hash = '';
+            }
+          }
+        } catch (e) {}
+        adminEl.classList.add('hidden');
+        adminEl.classList.remove('flex');
+        tvEl.classList.remove('hidden');
+        refreshTVDisplay();
+      }
+    }
+
+    function openTVInNewTab() {
+      const baseUrl = window.location.href.split('#')[0];
+      window.open(baseUrl, '_blank');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Tekan F11 pada keyboard untuk masuk mode layar penuh TV.', 'info');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (currentMode !== 'tv') return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === ' ') {
+        e.preventDefault();
+        toggleAutoPlay();
+      }
+    });
+
+    // =========================================================================
+    // 7. PANEL ADMIN DASHBOARD (6 TAB LENGKAP & SINKRON)
+    // =========================================================================
+    function setAdminTab(tabKey) {
+      currentAdminTab = tabKey;
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabKey;
+        btn.className = `admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
+          isActive ? 'bg-amber-500 text-gov-950 shadow' : 'text-emerald-100 hover:bg-white/10'
+        }`;
+      });
+      renderAdminTab();
+    }
+
+    function renderAdminTab() {
+      const container = document.getElementById('admin-tab-content');
+      switch (currentAdminTab) {
+        case 'umum':
+          container.innerHTML = buildAdminTabUmum();
+          break;
+        case 'pengumuman':
+          container.innerHTML = buildAdminTabPengumuman();
+          break;
+        case 'penduduk':
+          container.innerHTML = buildAdminTabPenduduk();
+          break;
+        case 'apbdes':
+          container.innerHTML = buildAdminTabApbdes();
+          break;
+        case 'pelayanan':
+          container.innerHTML = buildAdminTabPelayanan();
+          break;
+        case 'profil':
+          container.innerHTML = buildAdminTabProfil();
+          break;
+      }
+    }
+
+    function buildAdminTabUmum() {
+      const s = appData.settings;
+      const tvStream = s.tvStream || DEFAULT_DATA.settings.tvStream;
+      const hasCustomLogo = Boolean((s.logoUrl || '').trim());
+      const isUploadedLogo = (s.logoUrl || '').startsWith('data:image/');
+
+      const previewHtml = hasCustomLogo
+        ? `<img src="${escapeHtml(s.logoUrl)}" alt="Pratinjau Logo" class="w-full h-full object-contain p-1.5" onerror="resetBrokenLogo(this)" />`
+        : DEFAULT_LOGO_SVG;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <h2 class="text-lg font-extrabold text-gov-950 border-b border-slate-100 pb-3">Identitas Pemerintahan & Pengaturan Layar TV</h2>
+            
+            <!-- Pengaturan Ganti Logo Pemerintahan Desa -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-gov-900">Logo / Lambang Pemerintahan Desa</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-emerald-200 text-[11px] font-bold text-gov-800">
+                  ${hasCustomLogo ? 'Logo Kustom Aktif' : 'Logo Bawaan Default'}
+                </span>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 p-0.5 shadow shrink-0">
+                  <div class="w-full h-full bg-gov-950 rounded-[14px] flex items-center justify-center overflow-hidden">
+                    ${previewHtml}
+                  </div>
+                </div>
+
+                <div class="flex-1 w-full space-y-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+                      <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                      Unggah File Logo (PNG/JPG)
+                      <input type="file" accept="image/*" onchange="handleUploadLogo(event)" class="hidden" />
+                    </label>
+                    ${hasCustomLogo ? `
+                      <button type="button" onclick="resetDefaultLogo()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">
+                        Kembalikan Logo Default
+                      </button>
+                    ` : ''}
+                  </div>
+                  <input
+                    id="adm-logo-url"
+                    type="text"
+                    value="${isUploadedLogo ? '' : escapeHtml(s.logoUrl || '')}"
+                    placeholder="${isUploadedLogo ? 'Logo terunggah dari perangkat (atau tempel URL baru di sini)' : 'Atau tempel tautan URL gambar logo (https://...)'}"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+                  />
+                  <p class="text-[11px] text-slate-500">Gunakan format PNG transparan agar lambang daerah menyatu rapi pada bingkai header TV.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nama Pemerintah Desa</label>
+                <input id="adm-nama-desa" type="text" value="${escapeHtml(s.namaDesa)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-gov-600 focus:outline-none font-semibold text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Subjudul (Kecamatan, Kabupaten, Provinsi)</label>
+                <input id="adm-subjudul" type="text" value="${escapeHtml(s.subJudul)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-gov-600 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nama Kepala Desa (Hukum Tua)</label>
+                <input id="adm-kades" type="text" value="${escapeHtml(s.kepalaDesa)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-gov-600 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nama Sekretaris Desa</label>
+                <input id="adm-sekdes" type="text" value="${escapeHtml(s.sekretarisDesa || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-gov-600 focus:outline-none text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Durasi Ganti Halaman Otomatis (Detik)</label>
+                <input id="adm-duration" type="number" min="5" max="120" value="${s.slideDuration}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-gov-600 focus:outline-none font-bold text-sm" />
+              </div>
+            </div>
+
+            <!-- Pengaturan Live Streaming tvOne di Sisi Kanan TV -->
+            <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-rose-800 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                  Live Streaming tvOne (Panel Kanan TV)
+                </span>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="adm-tvstream-enabled" ${tvStream.enabled !== false ? 'checked' : ''} class="w-4 h-4 accent-rose-600 rounded" />
+                  <span class="text-xs font-extrabold text-slate-800">Tampilkan di Layar TV</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Widget Siaran</label>
+                  <input id="adm-tvstream-title" type="text" value="${escapeHtml(tvStream.title)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Mode Sumber Pemutar</label>
+                  <select id="adm-tvstream-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                    <option value="embed" ${(tvStream.streamMode || 'embed') === 'embed' ? 'selected' : ''}>YouTube Live / Embed (via http://localhost)</option>
+                    <option value="hls" ${tvStream.streamMode === 'hls' ? 'selected' : ''}>HLS TV Langsung (.m3u8)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">URL YouTube Live tvOne (Watch / Live / Embed)</label>
+                  <input id="adm-tvstream-url" type="text" value="${escapeHtml(tvStream.embedUrl)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">URL Stream HLS (.m3u8) tvOne</label>
+                  <input id="adm-tvstream-hls" type="text" value="${escapeHtml(tvStream.hlsUrl || TVONE_HLS_SOURCES[0])}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama WiFi Publik Kantor Desa</label>
+                  <input id="adm-tvstream-wifi" type="text" value="${escapeHtml(tvStream.wifiSsid || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Info Kontak Darurat / Pengaduan</label>
+                  <input id="adm-tvstream-emergency" type="text" value="${escapeHtml(tvStream.emergencyInfo || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Halaman (Slide) Aktif Ditampilkan di TV</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${SLIDE_DEFINITIONS.map(sl => `
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50/50">
+                    <input type="checkbox" id="adm-slide-${sl.key}" ${s.activeSlides[sl.key] ? 'checked' : ''} class="w-4 h-4 accent-gov-700 rounded" />
+                    <span class="text-sm font-bold text-slate-800">${escapeHtml(sl.title)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="saveAdminUmum()" class="px-5 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-extrabold text-sm shadow transition">
+                Simpan Pengaturan Umum
+              </button>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-sm font-extrabold text-slate-800 mb-2">Cadangan & Pemulihan Data (Backup JSON)</h3>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="exportDataJSON()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+                  Ekspor / Unduh Data JSON
+                </button>
+                <label class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs cursor-pointer transition">
+                  Impor File JSON
+                  <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+                </label>
+                <button onclick="confirmResetDefault()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">
+                  Reset Data Default Dalapuli
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kelola Running Text -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-gov-950 border-b border-slate-100 pb-3 mb-4">Kelola Running Text (Teks Berjalan Bawah TV)</h2>
+              <div class="flex gap-2 mb-4">
+                <input id="adm-new-running" type="text" placeholder="Tulis pesan informasi berjalan baru..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-gov-600 focus:outline-none text-sm" />
+                <button onclick="addRunningText()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gov-950 font-extrabold text-sm shrink-0">
+                  + Tambah
+                </button>
+              </div>
+
+              <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                ${s.runningTexts.map((txt, idx) => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                    <span class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">${escapeHtml(txt)}</span>
+                    <button onclick="deleteRunningText(${idx})" class="text-rose-600 hover:text-rose-800 p-1 shrink-0" title="Hapus">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleUploadLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxSize = 256;
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          appData.settings.logoUrl = canvas.toDataURL('image/png');
+          saveAppData(true);
+          renderAdminTab();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultLogo() {
+      appData.settings.logoUrl = '';
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function saveAdminUmum() {
+      const logoUrlInput = document.getElementById('adm-logo-url');
+      if (logoUrlInput) {
+        const newUrl = logoUrlInput.value.trim();
+        if (newUrl) {
+          appData.settings.logoUrl = newUrl;
+        } else if (appData.settings.logoUrl && !appData.settings.logoUrl.startsWith('data:image/')) {
+          appData.settings.logoUrl = '';
+        }
+      }
+
+      appData.settings.namaDesa = document.getElementById('adm-nama-desa').value.trim() || DEFAULT_DATA.settings.namaDesa;
+      appData.settings.subJudul = document.getElementById('adm-subjudul').value.trim() || DEFAULT_DATA.settings.subJudul;
+      appData.settings.kepalaDesa = document.getElementById('adm-kades').value.trim() || DEFAULT_DATA.settings.kepalaDesa;
+      appData.settings.sekretarisDesa = document.getElementById('adm-sekdes').value.trim() || DEFAULT_DATA.settings.sekretarisDesa;
+      appData.settings.slideDuration = Math.max(5, Math.min(120, Number(document.getElementById('adm-duration').value) || 15));
+
+      appData.settings.tvStream = {
+        enabled: document.getElementById('adm-tvstream-enabled').checked,
+        streamMode: document.getElementById('adm-tvstream-mode').value || (IS_FILE_PROTOCOL ? 'hls' : 'embed'),
+        title: document.getElementById('adm-tvstream-title').value.trim() || 'Siaran Langsung tvOne',
+        hlsUrl: document.getElementById('adm-tvstream-hls').value.trim() || TVONE_HLS_SOURCES[0],
+        embedUrl: document.getElementById('adm-tvstream-url').value.trim() || DEFAULT_DATA.settings.tvStream.embedUrl,
+        wifiSsid: document.getElementById('adm-tvstream-wifi').value.trim() || 'Desa_Dalapuli_FreeWiFi',
+        emergencyInfo: document.getElementById('adm-tvstream-emergency').value.trim()
+      };
+
+      SLIDE_DEFINITIONS.forEach(sl => {
+        const cb = document.getElementById(`adm-slide-${sl.key}`);
+        if (cb) appData.settings.activeSlides[sl.key] = cb.checked;
+      });
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function addRunningText() {
+      const inp = document.getElementById('adm-new-running');
+      const val = inp.value.trim();
+      if (!val) return;
+      appData.settings.runningTexts.push(val.toUpperCase());
+      inp.value = '';
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function deleteRunningText(idx) {
+      appData.settings.runningTexts.splice(idx, 1);
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function buildAdminTabPengumuman() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-extrabold text-gov-950 border-b border-slate-100 pb-3">Kelola Pengumuman Desa</h2>
+            
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-extrabold uppercase text-gov-800">+ Tambah Pengumuman Baru</div>
+              <input id="new-ann-judul" type="text" placeholder="Judul Pengumuman..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="new-ann-tanggal" type="text" placeholder="Tanggal (mis. 15 Desember 2026)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <select id="new-ann-prioritas" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
+                  <option value="Penting">Prioritas: Penting</option>
+                  <option value="Pelayanan">Prioritas: Pelayanan</option>
+                  <option value="Info">Prioritas: Info</option>
+                </select>
+              </div>
+              <textarea id="new-ann-isi" rows="2" placeholder="Isi lengkap pengumuman..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+              <button onclick="addAnnouncement()" class="px-4 py-2 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-bold text-xs sm:text-sm">
+                Simpan Pengumuman
+              </button>
+            </div>
+
+            <div class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              ${appData.announcements.map((a, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div class="flex justify-between items-start gap-2">
+                    <div>
+                      <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-gov-800">${escapeHtml(a.prioritas)}</span>
+                      <span class="text-xs text-slate-500 ml-2">${escapeHtml(a.tanggal)}</span>
+                      <h4 class="font-extrabold text-sm text-slate-900 mt-1">${escapeHtml(a.judul)}</h4>
+                      <p class="text-xs text-slate-600 mt-1">${escapeHtml(a.isi)}</p>
+                    </div>
+                    <button onclick="deleteAnnouncement(${idx})" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg shrink-0" title="Hapus">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-extrabold text-gov-950 border-b border-slate-100 pb-3">Kelola Agenda Kegiatan Desa</h2>
+            
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-extrabold uppercase text-amber-700">+ Tambah Agenda Kegiatan Baru</div>
+              <input id="new-agd-kegiatan" type="text" placeholder="Nama Kegiatan / Rapat..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="new-agd-tanggal" type="text" placeholder="Tanggal (mis. 18 Des 2026)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="new-agd-waktu" type="text" placeholder="Jam (mis. 09.00 WITA)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="new-agd-lokasi" type="text" placeholder="Lokasi Kegiatan" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="new-agd-peserta" type="text" placeholder="Peserta Undangan" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button onclick="addAgenda()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gov-950 font-extrabold text-xs sm:text-sm">
+                Simpan Agenda Kegiatan
+              </button>
+            </div>
+
+            <div class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              ${appData.agendas.map((ag, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm flex justify-between items-start gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-amber-700">${escapeHtml(ag.tanggal)} • ${escapeHtml(ag.waktu)}</div>
+                    <h4 class="font-extrabold text-sm text-slate-900 mt-0.5">${escapeHtml(ag.kegiatan)}</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">Lokasi: ${escapeHtml(ag.lokasi)} | Peserta: ${escapeHtml(ag.peserta)}</p>
+                  </div>
+                  <button onclick="deleteAgenda(${idx})" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg shrink-0" title="Hapus">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addAnnouncement() {
+      const judul = document.getElementById('new-ann-judul').value.trim();
+      const tanggal = document.getElementById('new-ann-tanggal').value.trim() || 'Hari Ini';
+      const prioritas = document.getElementById('new-ann-prioritas').value;
+      const isi = document.getElementById('new-ann-isi').value.trim();
+      if (!judul || !isi) {
+        showToast('Judul dan isi pengumuman wajib diisi.', 'error');
+        return;
+      }
+      appData.announcements.unshift({ id: 'ann-' + Date.now(), judul, tanggal, prioritas, isi });
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function deleteAnnouncement(idx) {
+      appData.announcements.splice(idx, 1);
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function addAgenda() {
+      const kegiatan = document.getElementById('new-agd-kegiatan').value.trim();
+      const tanggal = document.getElementById('new-agd-tanggal').value.trim() || 'Segera';
+      const waktu = document.getElementById('new-agd-waktu').value.trim() || '09.00 WITA';
+      const lokasi = document.getElementById('new-agd-lokasi').value.trim() || 'Kantor Desa Dalapuli';
+      const peserta = document.getElementById('new-agd-peserta').value.trim() || 'Masyarakat Desa';
+      if (!kegiatan) {
+        showToast('Nama agenda kegiatan wajib diisi.', 'error');
+        return;
+      }
+      appData.agendas.unshift({ id: 'agd-' + Date.now(), kegiatan, tanggal, waktu, lokasi, peserta });
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function deleteAgenda(idx) {
+      appData.agendas.splice(idx, 1);
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function buildAdminTabPenduduk() {
+      const d = appData.demographics;
+      return `
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-gov-950">Data Statistik Kependudukan Desa Dalapuli</h2>
+              <p class="text-xs text-slate-500">Perbarui angka agregat penduduk, wilayah dusun, pendidikan, dan pekerjaan.</p>
+            </div>
+            <button onclick="saveAdminPenduduk()" class="px-5 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-extrabold text-sm shadow">
+              Simpan Data Kependudukan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Total Penduduk (Jiwa)</label>
+              <input id="dem-total" type="number" value="${d.totalPenduduk}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Laki-Laki (Jiwa)</label>
+              <input id="dem-laki" type="number" value="${d.lakiLaki}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Perempuan (Jiwa)</label>
+              <input id="dem-perempuan" type="number" value="${d.perempuan}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Kepala Keluarga (KK)</label>
+              <input id="dem-kk" type="number" value="${d.kepalaKeluarga}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Luas Wilayah</label>
+              <input id="dem-luas" type="text" value="${escapeHtml(d.luasWilayah)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-extrabold text-gov-900 mb-2.5">Sebaran Per Wilayah Dusun</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${d.dusun.map((dsn, i) => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <input id="dem-dsn-nama-${i}" type="text" value="${escapeHtml(dsn.nama)}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" />
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="text-[11px] font-bold text-slate-500">Jumlah KK</label>
+                      <input id="dem-dsn-kk-${i}" type="number" value="${dsn.kk}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" />
+                    </div>
+                    <div>
+                      <label class="text-[11px] font-bold text-slate-500">Jumlah Jiwa</label>
+                      <input id="dem-dsn-jiwa-${i}" type="number" value="${dsn.jiwa}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" />
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-sm font-extrabold text-gov-900 mb-2.5">Tingkat Pendidikan</h3>
+              <div class="space-y-2">
+                ${d.pendidikan.map((p, i) => `
+                  <div class="flex gap-2">
+                    <input id="dem-pend-nama-${i}" type="text" value="${escapeHtml(p.jenjang)}" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+                    <input id="dem-pend-jml-${i}" type="number" value="${p.jumlah}" class="w-24 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-right" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-extrabold text-gov-900 mb-2.5">Mata Pencaharian Utama</h3>
+              <div class="space-y-2">
+                ${d.pekerjaan.map((pk, i) => `
+                  <div class="flex gap-2">
+                    <input id="dem-pek-nama-${i}" type="text" value="${escapeHtml(pk.jenis)}" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+                    <input id="dem-pek-jml-${i}" type="number" value="${pk.jumlah}" class="w-24 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-right" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAdminPenduduk() {
+      const d = appData.demographics;
+      d.totalPenduduk = Number(document.getElementById('dem-total').value) || 0;
+      d.lakiLaki = Number(document.getElementById('dem-laki').value) || 0;
+      d.perempuan = Number(document.getElementById('dem-perempuan').value) || 0;
+      d.kepalaKeluarga = Number(document.getElementById('dem-kk').value) || 0;
+      d.luasWilayah = document.getElementById('dem-luas').value.trim() || '1.750 Ha';
+
+      d.dusun.forEach((dsn, i) => {
+        dsn.nama = document.getElementById(`dem-dsn-nama-${i}`).value.trim();
+        dsn.kk = Number(document.getElementById(`dem-dsn-kk-${i}`).value) || 0;
+        dsn.jiwa = Number(document.getElementById(`dem-dsn-jiwa-${i}`).value) || 0;
+      });
+
+      d.pendidikan.forEach((p, i) => {
+        p.jenjang = document.getElementById(`dem-pend-nama-${i}`).value.trim();
+        p.jumlah = Number(document.getElementById(`dem-pend-jml-${i}`).value) || 0;
+      });
+
+      d.pekerjaan.forEach((pk, i) => {
+        pk.jenis = document.getElementById(`dem-pek-nama-${i}`).value.trim();
+        pk.jumlah = Number(document.getElementById(`dem-pek-jml-${i}`).value) || 0;
+      });
+
+      saveAppData(true);
+    }
+
+    function buildAdminTabApbdes() {
+      const apb = appData.apbdes;
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <h2 class="text-lg font-extrabold text-gov-950">Postur & Rincian Anggaran APBDes</h2>
+              <button onclick="saveAdminApbdes()" class="px-5 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-extrabold text-sm shadow">
+                Simpan Data APBDes
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Tahun Anggaran</label>
+                <input id="apb-tahun" type="text" value="${escapeHtml(apb.tahunAnggaran)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Total Pendapatan (Rp)</label>
+                <input id="apb-pendapatan" type="number" value="${apb.pendapatan}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Total Belanja (Rp)</label>
+                <input id="apb-belanja" type="number" value="${apb.belanja}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Pembiayaan / SiLPA (Rp)</label>
+                <input id="apb-pembiayaan" type="number" value="${apb.pembiayaan}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <h3 class="text-sm font-extrabold text-gov-900">Rincian Belanja Per Bidang & Persentase Realisasi</h3>
+              ${apb.bidang.map((b, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                  <div class="sm:col-span-6">
+                    <input id="apb-bid-nama-${i}" type="text" value="${escapeHtml(b.nama)}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <input id="apb-bid-ang-${i}" type="number" value="${b.anggaran}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" />
+                  </div>
+                  <div class="sm:col-span-2 flex items-center gap-1">
+                    <input id="apb-bid-real-${i}" type="number" min="0" max="100" value="${b.realisasi}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-right" />
+                    <span class="text-xs font-bold text-slate-500">%</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-extrabold text-gov-950 border-b border-slate-100 pb-3">Daftar Proyek Pembangunan Fisik & Pemberdayaan</h2>
+            
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-500 mb-1">Nama Kegiatan / Pembangunan</label>
+                <input id="new-prj-nama" type="text" placeholder="Contoh: Rabat Beton Dusun II..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-500 mb-1">Lokasi</label>
+                <input id="new-prj-lokasi" type="text" placeholder="Dusun II" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-500 mb-1">Anggaran (Rp)</label>
+                <input id="new-prj-anggaran" type="number" placeholder="100000000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-500 mb-1">Progres (%)</label>
+                <input id="new-prj-progres" type="number" min="0" max="100" value="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+              </div>
+              <div class="sm:col-span-2">
+                <button onclick="addProyekPembangunan()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gov-950 font-extrabold text-sm">
+                  + Tambah Proyek
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${apb.proyek.map((pr, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 flex justify-between items-start gap-3">
+                  <div>
+                    <div class="text-xs font-extrabold text-gov-700">${escapeHtml(pr.sumberDana)} • Progres ${pr.progres}%</div>
+                    <div class="font-extrabold text-sm text-slate-900 mt-0.5">${escapeHtml(pr.nama)}</div>
+                    <div class="text-xs text-slate-600 mt-0.5">Lokasi: ${escapeHtml(pr.lokasi)} • Anggaran: ${formatRupiah(pr.anggaran)}</div>
+                  </div>
+                  <button onclick="deleteProyek(${idx})" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAdminApbdes() {
+      const apb = appData.apbdes;
+      apb.tahunAnggaran = document.getElementById('apb-tahun').value.trim() || '2026';
+      apb.pendapatan = Number(document.getElementById('apb-pendapatan').value) || 0;
+      apb.belanja = Number(document.getElementById('apb-belanja').value) || 0;
+      apb.pembiayaan = Number(document.getElementById('apb-pembiayaan').value) || 0;
+
+      apb.bidang.forEach((b, i) => {
+        b.nama = document.getElementById(`apb-bid-nama-${i}`).value.trim();
+        b.anggaran = Number(document.getElementById(`apb-bid-ang-${i}`).value) || 0;
+        b.realisasi = Math.min(100, Math.max(0, Number(document.getElementById(`apb-bid-real-${i}`).value) || 0));
+      });
+      saveAppData(true);
+    }
+
+    function addProyekPembangunan() {
+      const nama = document.getElementById('new-prj-nama').value.trim();
+      const lokasi = document.getElementById('new-prj-lokasi').value.trim() || 'Desa Dalapuli';
+      const anggaran = Number(document.getElementById('new-prj-anggaran').value) || 0;
+      const progres = Math.min(100, Math.max(0, Number(document.getElementById('new-prj-progres').value) || 0));
+      if (!nama) {
+        showToast('Nama proyek pembangunan wajib diisi.', 'error');
+        return;
+      }
+      appData.apbdes.proyek.unshift({
+        id: 'prj-' + Date.now(),
+        nama,
+        lokasi,
+        anggaran,
+        sumberDana: 'Dana Desa (DD)',
+        progres,
+        status: progres >= 100 ? 'Selesai 100%' : 'Dalam Pengerjaan'
+      });
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function deleteProyek(idx) {
+      appData.apbdes.proyek.splice(idx, 1);
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function buildAdminTabPelayanan() {
+      const srv = appData.services;
+      return `
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-extrabold text-gov-950">Kelola Informasi Pelayanan Administrasi Desa</h2>
+            <button onclick="saveAdminPelayanan()" class="px-5 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-extrabold text-sm shadow">
+              Simpan Perubahan Pelayanan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Jam Operasional Pelayanan</label>
+              <input id="srv-jam" type="text" value="${escapeHtml(srv.jamLayanan)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Keterangan Biaya Layanan</label>
+              <input id="srv-biaya" type="text" value="${escapeHtml(srv.biayaLayanan)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-extrabold uppercase text-gov-800">+ Tambah Jenis Layanan Surat Baru</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="new-srv-nama" type="text" placeholder="Nama Surat (mis. Surat Keterangan Beda Nama)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <input id="new-srv-waktu" type="text" placeholder="Estimasi Waktu (mis. 15 Menit)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <input id="new-srv-syarat" type="text" placeholder="Persyaratan dipisahkan koma (mis. Fotokopi KTP, Fotokopi KK, Pengantar Dusun)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button onclick="addJenisLayanan()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gov-950 font-extrabold text-xs sm:text-sm">
+              + Tambahkan Layanan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${srv.daftarLayanan.map((item, idx) => `
+              <div class="p-4 rounded-2xl border border-slate-200 flex justify-between items-start gap-3">
+                <div>
+                  <div class="font-extrabold text-sm text-gov-950">${escapeHtml(item.nama)} <span class="text-xs font-bold text-emerald-700">(${escapeHtml(item.waktu)})</span></div>
+                  <ul class="text-xs text-slate-600 mt-1 list-disc list-inside">
+                    ${item.syarat.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                  </ul>
+                </div>
+                <button onclick="deleteJenisLayanan(${idx})" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAdminPelayanan() {
+      appData.services.jamLayanan = document.getElementById('srv-jam').value.trim();
+      appData.services.biayaLayanan = document.getElementById('srv-biaya').value.trim();
+      saveAppData(true);
+    }
+
+    function addJenisLayanan() {
+      const nama = document.getElementById('new-srv-nama').value.trim();
+      const waktu = document.getElementById('new-srv-waktu').value.trim() || '15 Menit';
+      const syaratRaw = document.getElementById('new-srv-syarat').value.trim();
+      if (!nama) {
+        showToast('Nama layanan surat wajib diisi.', 'error');
+        return;
+      }
+      const syarat = syaratRaw ? syaratRaw.split(',').map(s => s.trim()).filter(Boolean) : ['Fotokopi KTP & KK'];
+      appData.services.daftarLayanan.push({ id: 'srv-' + Date.now(), nama, waktu, syarat });
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function deleteJenisLayanan(idx) {
+      appData.services.daftarLayanan.splice(idx, 1);
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function buildAdminTabProfil() {
+      const pr = appData.profile;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 class="text-lg font-extrabold text-gov-950">Visi, Misi & Potensi Desa</h2>
+              <button onclick="saveAdminProfil()" class="px-4 py-2 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-extrabold text-xs sm:text-sm shadow">
+                Simpan Profil
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Visi Desa Dalapuli</label>
+              <textarea id="prf-visi" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold">${escapeHtml(pr.visi)}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Misi Desa (Satu baris per poin misi)</label>
+              <textarea id="prf-misi" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">${escapeHtml(pr.misi.join('\n'))}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Deskripsi Profil Singkat Desa</label>
+              <textarea id="prf-singkat" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">${escapeHtml(pr.profilSingkat)}</textarea>
+            </div>
+
+            <div class="space-y-2.5 pt-2">
+              <h3 class="text-xs font-extrabold uppercase text-gov-800">3 Potensi Unggulan Desa</h3>
+              ${pr.potensi.map((pot, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="prf-pot-judul-${i}" type="text" value="${escapeHtml(pot.judul)}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                    <input id="prf-pot-kat-${i}" type="text" value="${escapeHtml(pot.kategori)}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <input id="prf-pot-desc-${i}" type="text" value="${escapeHtml(pot.deskripsi)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-extrabold text-gov-950 border-b border-slate-100 pb-3">Kelola Galeri Foto Kegiatan Desa</h2>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-extrabold uppercase text-amber-700">+ Tambah Foto Kegiatan Baru</div>
+              <input id="new-gal-judul" type="text" placeholder="Judul / Keterangan Kegiatan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="new-gal-tanggal" type="text" placeholder="Tanggal (mis. 05 Desember 2026)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <label class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-gov-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  Unggah Foto dari Perangkat
+                  <input type="file" accept="image/*" onchange="handleUploadGalleryPhoto(event)" class="hidden" />
+                </label>
+              </div>
+              <input id="new-gal-url" type="text" placeholder="Atau tempel tautan URL gambar (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button onclick="addGalleryPhotoFromUrl()" class="px-4 py-2 rounded-xl bg-gov-800 hover:bg-gov-700 text-white font-bold text-xs sm:text-sm">
+                Simpan Foto ke Galeri
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[420px] overflow-y-auto pr-1">
+              ${pr.galeri.map((g, idx) => `
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col">
+                  <div class="h-32 bg-slate-200 relative">
+                    <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.judul)}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/064e3b/ffffff?text=Foto+Kegiatan';" class="w-full h-full object-cover" />
+                    <button onclick="deleteGalleryPhoto(${idx})" class="absolute top-2 right-2 p-1.5 rounded-lg bg-rose-600 text-white shadow hover:bg-rose-700" title="Hapus Foto">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                  <div class="p-3">
+                    <div class="text-[11px] font-bold text-amber-700">${escapeHtml(g.tanggal)}</div>
+                    <div class="text-xs font-extrabold text-slate-900 line-clamp-2 mt-0.5">${escapeHtml(g.judul)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAdminProfil() {
+      const pr = appData.profile;
+      pr.visi = document.getElementById('prf-visi').value.trim();
+      pr.misi = document.getElementById('prf-misi').value.split('\n').map(s => s.trim()).filter(Boolean);
+      pr.profilSingkat = document.getElementById('prf-singkat').value.trim();
+
+      pr.potensi.forEach((pot, i) => {
+        pot.judul = document.getElementById(`prf-pot-judul-${i}`).value.trim();
+        pot.kategori = document.getElementById(`prf-pot-kat-${i}`).value.trim();
+        pot.deskripsi = document.getElementById(`prf-pot-desc-${i}`).value.trim();
+      });
+      saveAppData(true);
+    }
+
+    function addGalleryPhotoFromUrl() {
+      const judul = document.getElementById('new-gal-judul').value.trim();
+      const tanggal = document.getElementById('new-gal-tanggal').value.trim() || 'Desember 2026';
+      const url = document.getElementById('new-gal-url').value.trim();
+      if (!judul || !url) {
+        showToast('Judul kegiatan dan URL foto wajib diisi.', 'error');
+        return;
+      }
+      appData.profile.galeri.unshift({ id: 'gal-' + Date.now(), judul, tanggal, url });
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    function handleUploadGalleryPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const judul = document.getElementById('new-gal-judul').value.trim() || file.name.replace(/\.[^/.]+$/, '');
+      const tanggal = document.getElementById('new-gal-tanggal').value.trim() || 'Desember 2026';
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 960;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          appData.profile.galeri.unshift({
+            id: 'gal-' + Date.now(),
+            judul,
+            tanggal,
+            url: compressedDataUrl
+          });
+          saveAppData(true);
+          renderAdminTab();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteGalleryPhoto(idx) {
+      appData.profile.galeri.splice(idx, 1);
+      saveAppData(true);
+      renderAdminTab();
+    }
+
+    // =========================================================================
+    // 8. EKSPOR, IMPOR & RESET DATA DEFAULT
+    // =========================================================================
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_sid_desa_dalapuli_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File cadangan JSON berhasil diunduh.', 'success');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.settings || !imported.demographics) {
+            throw new Error('Format JSON tidak valid.');
+          }
+          appData = { ...DEFAULT_DATA, ...imported };
+          saveAppData(true);
+          renderAdminTab();
+        } catch (err) {
+          showToast('File JSON tidak valid atau rusak.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDefault() {
+      showCustomConfirm(
+        'Reset ke Data Awal Desa Dalapuli?',
+        'Seluruh perubahan yang Anda buat akan dikembalikan ke data awal bawaan Desa Dalapuli.',
+        () => {
+          appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveAppData(true);
+          renderAdminTab();
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. HELPER FORMATTER, TOAST & MODAL KONFIRMASI
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('id-ID').format(Number(num) || 0);
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(num) || 0);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-700' : type === 'info' ? 'bg-slate-800' : 'bg-gov-900 border border-amber-400';
+      toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all duration-300`;
+      toast.innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full ${type === 'error' ? 'bg-rose-300' : 'bg-amber-400'}"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function showCustomConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('custom-confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const btnOk = document.getElementById('confirm-modal-ok');
+      const btnCancel = document.getElementById('confirm-modal-cancel');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        btnOk.onclick = null;
+        btnCancel.onclick = null;
+      };
+
+      btnCancel.onclick = cleanup;
+      btnOk.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 10. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClockWITA();
+      fetchWeatherPinogaluman();
+      setInterval(fetchWeatherPinogaluman, 15 * 60 * 1000);
+      startSlideLoop();
+
+      if (window.location.hash === '#admin') {
+        switchMode('admin');
+      } else {
+        switchMode('tv');
+      }
+    });
+  </script>
+</body>
+</html>
